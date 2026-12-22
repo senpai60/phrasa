@@ -6,7 +6,7 @@ const defaultDB: MainDb = {
   words: [],
   conversations: [],
   dailyWordEntry: [],
-  preferences: { appearance: "paper", dailyRandomPoolSize: 8 },
+  preferences: { appearance: "paper", dailyRandomPoolSize: 8, geminiApiKey: null },
 };
 
 function getDbPath(): string {

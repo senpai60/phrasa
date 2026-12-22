@@ -2,6 +2,7 @@ import { app, BrowserWindow, ipcMain } from "electron";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { registerWordIPC } from "./words/wordsIpc";
+import { registerPreferencesIPC } from "./preferences/preferenceIpc";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -106,5 +107,6 @@ app.on("activate", () => {
 
 app.whenReady().then(() => {
   registerWordIPC();
+  registerPreferencesIPC();
   createWindow();
 });

@@ -34,10 +34,26 @@ interface Window {
   ipcRenderer: import("electron").IpcRenderer;
   windowControls?: WindowControlsAPI;
   WordsApi?: WordsApi;
+  PreferencesApi?: PreferencesApi;
 }
 
 interface WordsApi {
   entryDailyWords: (words: string[]) => Promise<SavedDailyResult>;
   displayRandomWords: () => Promise<DisplayRandomWordsResult>;
   getTodaysWords: () => Promise<TodaysWordsResult>;
+}
+
+interface PreferencesData {
+  appearance: "paper" | "ink";
+  dailyRandomPoolSize: 8 | 12 | 16;
+  hasGeminiApiKey: boolean;
+}
+
+interface PreferencesApi {
+  get: () => Promise<{ ok: true; preferences: PreferencesData }>;
+  setOrUpdateApiKey: (
+    key: string,
+  ) => Promise<{ ok: true; updated: boolean } | { ok: false; reason: string }>;
+  updateAppearance: (mode: "paper" | "ink") => Promise<{ ok: true }>;
+  updateDailyRandomPoolSize: (count: 8 | 12 | 16) => Promise<{ ok: true }>;
 }

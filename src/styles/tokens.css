@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   /* Paper (Light) — default editorial palette */
   --bg: #f6f4ef;
   --bg-elevated: #fcfbf8;
@@ -44,6 +45,7 @@
 }
 
 [data-theme='ink'] {
+  color-scheme: dark;
   /* Midnight Ink (Dark) — serene low-contrast dark mode */
   --bg: #121210;
   --bg-elevated: #171714;

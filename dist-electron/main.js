@@ -1,98 +1,141 @@
-import { app as m, ipcMain as d, BrowserWindow as S } from "electron";
-import { fileURLToPath as v } from "node:url";
-import r from "node:path";
-import c from "node:fs";
-const f = {
+import { app as f, ipcMain as t, safeStorage as P, BrowserWindow as R } from "electron";
+import { fileURLToPath as _ } from "node:url";
+import s from "node:path";
+import p from "node:fs";
+const m = {
   words: [],
   conversations: [],
   dailyWordEntry: [],
-  preferences: { appearance: "paper", dailyRandomPoolSize: 8 }
+  preferences: { appearance: "paper", dailyRandomPoolSize: 8, geminiApiKey: null }
 };
-function W() {
-  const o = m.getPath("userData");
-  return c.mkdirSync(o, { recursive: !0 }), r.join(o, "phrasaDB.json");
+function D() {
+  const e = f.getPath("userData");
+  return p.mkdirSync(e, { recursive: !0 }), s.join(e, "phrasaDB.json");
 }
-function h() {
-  const o = W();
-  if (!c.existsSync(o))
-    return c.writeFileSync(o, JSON.stringify(f, null, 2), "utf-8"), f;
-  const n = c.readFileSync(o, "utf-8"), t = JSON.parse(n);
+function c() {
+  const e = D();
+  if (!p.existsSync(e))
+    return p.writeFileSync(e, JSON.stringify(m, null, 2), "utf-8"), m;
+  const o = p.readFileSync(e, "utf-8"), r = JSON.parse(o);
   return {
-    ...f,
-    ...t,
-    preferences: { ...f.preferences, ...t.preferences }
+    ...m,
+    ...r,
+    preferences: { ...m.preferences, ...r.preferences }
   };
 }
-function z(o) {
-  const n = W();
-  c.writeFileSync(n, JSON.stringify(o, null, 2), "utf-8");
+function y(e) {
+  const o = D();
+  p.writeFileSync(o, JSON.stringify(e, null, 2), "utf-8");
 }
-function R() {
+function W() {
   return (/* @__PURE__ */ new Date()).toLocaleDateString("en-CA");
 }
-function T(o) {
-  const n = Array.from(
-    new Set(o.map((a) => a.trim()).filter(Boolean))
+function k(e) {
+  const o = Array.from(
+    new Set(e.map((l) => l.trim()).filter(Boolean))
   );
-  if (n.length !== 5)
+  if (o.length !== 5)
     return {
       ok: !1,
       reason: "no valid words provided the expected word count should be 5"
     };
-  const t = h(), i = R();
-  if (t.dailyWordEntry.find((a) => a.date === i))
+  const r = c(), i = W();
+  if (r.dailyWordEntry.find((l) => l.date === i))
     return {
       ok: !1,
       reason: "Today's 5 words are already locked."
     };
-  const s = { date: i, wordIDS: n };
-  return t.dailyWordEntry.push(s), z(t), { ok: !0, entry: s };
+  const d = { date: i, wordIDS: o };
+  return r.dailyWordEntry.push(d), y(r), { ok: !0, entry: d };
 }
-function D() {
-  const o = h();
-  return { ok: !0, words: b(
-    o.words,
-    o.dailyWordEntry,
-    o.preferences.dailyRandomPoolSize
+function b() {
+  const e = c();
+  return { ok: !0, words: v(
+    e.words,
+    e.dailyWordEntry,
+    e.preferences.dailyRandomPoolSize
   ) };
 }
-function b(o, n, t) {
-  const i = new Set(n.flatMap((p) => p.wordIDS)), l = /* @__PURE__ */ new Set(), s = [], a = o.length;
-  if (a === 0 || t <= 0) return s;
-  const _ = t * 10;
-  let g = 0;
-  for (; s.length < t && g < _; ) {
-    g++;
-    const p = Math.floor(Math.random() * a), u = o[p];
-    !i.has(u.id) && !l.has(u.id) && (l.add(u.id), s.push(u));
+function v(e, o, r) {
+  const i = new Set(o.flatMap((w) => w.wordIDS)), a = /* @__PURE__ */ new Set(), d = [], l = e.length;
+  if (l === 0 || r <= 0) return d;
+  const E = r * 10;
+  let S = 0;
+  for (; d.length < r && S < E; ) {
+    S++;
+    const w = Math.floor(Math.random() * l), u = e[w];
+    !i.has(u.id) && !a.has(u.id) && (a.add(u.id), d.push(u));
   }
-  return s;
+  return d;
 }
 function I() {
-  const o = h(), n = R(), t = o.dailyWordEntry.find((i) => i.date === n);
-  return t ? { ok: !0, locked: !0, words: o.words.filter((l) => t.wordIDS.includes(l.id)) } : { ok: !0, locked: !1, words: D().words };
+  const e = c(), o = W(), r = e.dailyWordEntry.find((i) => i.date === o);
+  return r ? { ok: !0, locked: !0, words: e.words.filter((a) => r.wordIDS.includes(a.id)) } : { ok: !0, locked: !1, words: b().words };
 }
-const w = {
-  entryDailyWords: T,
-  displayRandomWords: D,
+const h = {
+  entryDailyWords: k,
+  displayRandomWords: b,
   getTodaysWords: I
 };
-function k() {
-  d.handle(
+function T() {
+  t.handle(
     "words:entryDailyWords",
-    (o, n) => w.entryDailyWords(n)
-  ), d.handle(
+    (e, o) => h.entryDailyWords(o)
+  ), t.handle(
     "words:displayRandomWords",
-    () => w.displayRandomWords()
-  ), d.handle("words:getTodaysWords", () => w.getTodaysWords());
+    () => h.displayRandomWords()
+  ), t.handle("words:getTodaysWords", () => h.getTodaysWords());
 }
-const x = r.dirname(v(import.meta.url));
-process.env.APP_ROOT = r.join(x, "..");
-const y = process.env.VITE_DEV_SERVER_URL, B = r.join(process.env.APP_ROOT, "dist-electron"), P = r.join(process.env.APP_ROOT, "dist");
-process.env.VITE_PUBLIC = y ? r.join(process.env.APP_ROOT, "public") : P;
-let e;
-function E() {
-  e = new S({
+function O() {
+  const e = c();
+  return {
+    ok: !0,
+    preferences: {
+      appearance: e.preferences.appearance,
+      dailyRandomPoolSize: e.preferences.dailyRandomPoolSize,
+      hasGeminiApiKey: !!e.preferences.geminiApiKey
+    }
+  };
+}
+function B(e) {
+  const o = e.trim();
+  if (!o)
+    return { ok: !1, reason: "API key cannot be empty." };
+  if (!P.isEncryptionAvailable())
+    return {
+      ok: !1,
+      reason: "Secure storage encryption is not available on this system."
+    };
+  const r = c(), i = P.encryptString(o).toString("base64"), a = !!r.preferences.geminiApiKey;
+  return r.preferences.geminiApiKey = i, y(r), { ok: !0, updated: a };
+}
+function C(e) {
+  const o = c();
+  return o.preferences.appearance = e, y(o), { ok: !0 };
+}
+function j(e) {
+  const o = c();
+  return o.preferences.dailyRandomPoolSize = e, y(o), { ok: !0 };
+}
+function U() {
+  t.handle("preferences:get", () => O()), t.handle(
+    "preferences:setOrUpdateApiKey",
+    (e, o) => B(o)
+  ), t.handle(
+    "preferences:updateAppearance",
+    (e, o) => C(o)
+  ), t.handle(
+    "preferences:updateDailyRandomPoolSize",
+    (e, o) => j(o)
+  );
+}
+const z = s.dirname(_(import.meta.url));
+process.env.APP_ROOT = s.join(z, "..");
+const g = process.env.VITE_DEV_SERVER_URL, q = s.join(process.env.APP_ROOT, "dist-electron"), x = s.join(process.env.APP_ROOT, "dist");
+process.env.VITE_PUBLIC = g ? s.join(process.env.APP_ROOT, "public") : x;
+let n;
+function A() {
+  n = new R({
     title: "Pharasa",
     width: 1200,
     height: 800,
@@ -101,39 +144,39 @@ function E() {
     frame: !1,
     backgroundColor: "#f6f4ef",
     autoHideMenuBar: !0,
-    icon: r.join(process.env.VITE_PUBLIC, "electron-vite.svg"),
+    icon: s.join(process.env.VITE_PUBLIC, "electron-vite.svg"),
     webPreferences: {
-      preload: r.join(x, "preload.mjs")
+      preload: s.join(z, "preload.mjs")
     }
-  }), e.webContents.on("did-finish-load", () => {
-    e == null || e.webContents.send("main-process-message", (/* @__PURE__ */ new Date()).toLocaleString()), e == null || e.webContents.send("window:maximized", e.isMaximized());
-  }), e.on("maximize", () => {
-    e == null || e.webContents.send("window:maximized", !0);
-  }), e.on("unmaximize", () => {
-    e == null || e.webContents.send("window:maximized", !1);
-  }), y ? e.loadURL(y) : e.loadFile(r.join(P, "index.html"));
+  }), n.webContents.on("did-finish-load", () => {
+    n == null || n.webContents.send("main-process-message", (/* @__PURE__ */ new Date()).toLocaleString()), n == null || n.webContents.send("window:maximized", n.isMaximized());
+  }), n.on("maximize", () => {
+    n == null || n.webContents.send("window:maximized", !0);
+  }), n.on("unmaximize", () => {
+    n == null || n.webContents.send("window:maximized", !1);
+  }), g ? n.loadURL(g) : n.loadFile(s.join(x, "index.html"));
 }
-d.on("window:minimize", () => {
-  e == null || e.minimize();
+t.on("window:minimize", () => {
+  n == null || n.minimize();
 });
-d.on("window:toggle-maximize", () => {
-  e && (e.isMaximized() ? e.unmaximize() : e.maximize());
+t.on("window:toggle-maximize", () => {
+  n && (n.isMaximized() ? n.unmaximize() : n.maximize());
 });
-d.on("window:close", () => {
-  e == null || e.close();
+t.on("window:close", () => {
+  n == null || n.close();
 });
-d.handle("window:is-maximized", () => (e == null ? void 0 : e.isMaximized()) ?? !1);
-m.on("window-all-closed", () => {
-  process.platform !== "darwin" && (m.quit(), e = null);
+t.handle("window:is-maximized", () => (n == null ? void 0 : n.isMaximized()) ?? !1);
+f.on("window-all-closed", () => {
+  process.platform !== "darwin" && (f.quit(), n = null);
 });
-m.on("activate", () => {
-  S.getAllWindows().length === 0 && E();
+f.on("activate", () => {
+  R.getAllWindows().length === 0 && A();
 });
-m.whenReady().then(() => {
-  k(), E();
+f.whenReady().then(() => {
+  T(), U(), A();
 });
 export {
-  B as MAIN_DIST,
-  P as RENDERER_DIST,
-  y as VITE_DEV_SERVER_URL
+  q as MAIN_DIST,
+  x as RENDERER_DIST,
+  g as VITE_DEV_SERVER_URL
 };

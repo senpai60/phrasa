@@ -1,62 +1,150 @@
-import React from 'react';
+import React, { useEffect, useState } from "react";
 import {
   FlameIcon,
   MoonIcon,
   SlidersIcon,
+  SunIcon,
   WinCloseIcon,
   WinMaximizeIcon,
   WinMinimizeIcon,
-} from '../../shared/Icons';
+  WinRestoreIcon,
+} from "../../shared/Icons";
+import { PreferencesModal } from "../preferences/PreferencesModal";
 
 export const Header: React.FC = () => {
+  const [appearance, setAppearance] = useState<"paper" | "ink">("paper");
+  const [poolSize, setPoolSize] = useState<8 | 12 | 16>(8);
+  const [hasApiKey, setHasApiKey] = useState(false);
+  const [prefsOpen, setPrefsOpen] = useState(false);
+  const [isMaximized, setIsMaximized] = useState(false);
+
+  useEffect(() => {
+    const controls = window.windowControls;
+    if (!controls) return;
+    controls.isMaximized().then(setIsMaximized);
+    return controls.onMaximizedChange(setIsMaximized);
+  }, []);
+
+  useEffect(() => {
+    window.PreferencesApi?.get().then((res) => {
+      if (!res?.ok) return;
+      setAppearance(res.preferences.appearance);
+      setPoolSize(res.preferences.dailyRandomPoolSize);
+      setHasApiKey(res.preferences.hasGeminiApiKey);
+      document.documentElement.setAttribute(
+        "data-theme",
+        res.preferences.appearance,
+      );
+    });
+  }, []);
+
+  const handleAppearanceChange = async (mode: "paper" | "ink") => {
+    setAppearance(mode);
+    document.documentElement.setAttribute("data-theme", mode);
+    await window.PreferencesApi?.updateAppearance(mode);
+  };
+
+  const handlePoolSizeChange = async (count: 8 | 12 | 16) => {
+    setPoolSize(count);
+    await window.PreferencesApi?.updateDailyRandomPoolSize(count);
+  };
+
   return (
-    <header className="app-header">
-      <div className="brand">
-        <span className="brand-mark">Pharasa</span>
-        <span className="brand-dot" />
-        <span className="brand-tag">five daily</span>
-      </div>
+    <>
+      <header className="app-header">
+        <div className="brand">
+          <span className="brand-mark">Pharasa</span>
+          <span className="brand-dot" />
+          <span className="brand-tag">five daily</span>
+        </div>
 
-      <nav className="nav-tabs no-drag">
-        <button type="button" className="nav-tab is-active">
-          Today
-        </button>
-        <button type="button" className="nav-tab">
-          Archive
-          <span className="nav-tab-badge">4</span>
-        </button>
-      </nav>
+        <nav className="nav-tabs no-drag">
+          <button type="button" className="nav-tab is-active">
+            Today
+          </button>
+          <button type="button" className="nav-tab">
+            Archive
+            <span className="nav-tab-badge">4</span>
+          </button>
+        </nav>
 
-      <div className="header-right no-drag">
-        <div className="header-actions">
-          <div className="streak-pill is-live">
-            <FlameIcon size={12} />
-            <span>4d</span>
+        <div className="header-right no-drag">
+          <div className="header-actions">
+            <div className="streak-pill is-live">
+              <FlameIcon size={12} />
+              <span>4d</span>
+            </div>
+
+            <button
+              type="button"
+              className="icon-btn"
+              title="Switch theme"
+              onClick={() =>
+                handleAppearanceChange(appearance === "paper" ? "ink" : "paper")
+              }
+            >
+              {appearance === "paper" ? (
+                <MoonIcon size={15} />
+              ) : (
+                <SunIcon size={15} />
+              )}
+            </button>
+
+            <button
+              type="button"
+              className="icon-btn"
+              title="Preferences"
+              onClick={() => setPrefsOpen(true)}
+            >
+              <SlidersIcon size={15} />
+            </button>
           </div>
 
-          <button type="button" className="icon-btn" title="Switch theme">
-            <MoonIcon size={15} />
-          </button>
+          <span className="header-divider" />
 
-          <button type="button" className="icon-btn" title="Preferences">
-            <SlidersIcon size={15} />
-          </button>
+          <div className="win-controls">
+            <button
+              type="button"
+              className="win-btn"
+              title="Minimize"
+              onClick={() => window.windowControls?.minimize()}
+            >
+              <WinMinimizeIcon size={13} />
+            </button>
+            <button
+              type="button"
+              className="win-btn"
+              title={isMaximized ? "Restore" : "Maximize"}
+              onClick={() => window.windowControls?.toggleMaximize()}
+            >
+              {isMaximized ? (
+                <WinRestoreIcon size={12} />
+              ) : (
+                <WinMaximizeIcon size={11} />
+              )}
+            </button>
+            <button
+              type="button"
+              className="win-btn is-close"
+              title="Close"
+              onClick={() => window.windowControls?.close()}
+            >
+              <WinCloseIcon size={13} />
+            </button>
+          </div>
         </div>
+      </header>
 
-        <span className="header-divider" />
-
-        <div className="win-controls">
-          <button type="button" className="win-btn" title="Minimize">
-            <WinMinimizeIcon size={13} />
-          </button>
-          <button type="button" className="win-btn" title="Maximize">
-            <WinMaximizeIcon size={11} />
-          </button>
-          <button type="button" className="win-btn is-close" title="Close">
-            <WinCloseIcon size={13} />
-          </button>
-        </div>
-      </div>
-    </header>
+      <PreferencesModal
+        open={prefsOpen}
+        appearance={appearance}
+        poolSize={poolSize}
+        hasApiKey={hasApiKey}
+        onClose={() => setPrefsOpen(false)}
+        onAppearanceChange={handleAppearanceChange}
+        onPoolSizeChange={handlePoolSizeChange}
+        onApiKeySaved={() => setHasApiKey(true)}
+      />
+    </>
   );
 };

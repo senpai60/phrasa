@@ -66,6 +66,13 @@ export const MoonIcon: React.FC<IconProps> = ({ size = 15 }) => (
   </svg>
 );
 
+export const SunIcon: React.FC<IconProps> = ({ size = 15 }) => (
+  <svg {...svgProps(size)}>
+    <circle cx="12" cy="12" r="4" />
+    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+  </svg>
+);
+
 export const SlidersIcon: React.FC<IconProps> = ({ size = 15 }) => (
   <svg {...svgProps(size)}>
     <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
@@ -99,6 +106,13 @@ export const WinMinimizeIcon: React.FC<IconProps> = ({ size = 13 }) => (
 export const WinMaximizeIcon: React.FC<IconProps> = ({ size = 11 }) => (
   <svg {...svgProps(size)}>
     <rect x="4" y="4" width="16" height="16" rx="2.5" />
+  </svg>
+);
+
+export const WinRestoreIcon: React.FC<IconProps> = ({ size = 12 }) => (
+  <svg {...svgProps(size)}>
+    <rect x="4" y="8" width="12" height="12" rx="2" />
+    <path d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2" />
   </svg>
 );
 

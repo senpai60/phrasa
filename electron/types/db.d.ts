@@ -15,6 +15,7 @@ interface DailyWordEntry {
 interface Preferences {
   appearance: "paper" | "ink";
   dailyRandomPoolSize: 8 | 12 | 16;
+  geminiApiKey: string | null;
 }
 
 interface MainDb {

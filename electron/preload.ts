@@ -46,3 +46,13 @@ contextBridge.exposeInMainWorld("WordsApi", {
   displayRandomWords: () => ipcRenderer.invoke("words:displayRandomWords"),
   getTodaysWords: () => ipcRenderer.invoke("words:getTodaysWords"),
 });
+
+contextBridge.exposeInMainWorld("PreferencesApi", {
+  get: () => ipcRenderer.invoke("preferences:get"),
+  setOrUpdateApiKey: (key: string) =>
+    ipcRenderer.invoke("preferences:setOrUpdateApiKey", key),
+  updateAppearance: (mode: "paper" | "ink") =>
+    ipcRenderer.invoke("preferences:updateAppearance", mode),
+  updateDailyRandomPoolSize: (count: 8 | 12 | 16) =>
+    ipcRenderer.invoke("preferences:updateDailyRandomPoolSize", count),
+});
