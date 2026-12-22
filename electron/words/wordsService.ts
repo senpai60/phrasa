@@ -1,10 +1,6 @@
 import { readDB, writeDB } from "../db/jsonDB";
 
-type SavedDailyResult =
-  | { ok: true; entry: DailyWordEntry }
-  | { ok: false; reason: string };
-
-export function saveWordsToDailyCollection(words: string[]): SavedDailyResult {
+function entryDailyWords(words: string[]): SavedDailyResult {
   const uniqueWords = Array.from(
     new Set(words.map((word) => word.trim()).filter(Boolean)),
   );
@@ -34,7 +30,7 @@ export function saveWordsToDailyCollection(words: string[]): SavedDailyResult {
   return { ok: true, entry: newEntry };
 }
 
-export function displayRandomWords() {
+function displayRandomWords(): DisplayRandomWordsResult {
   const db = readDB();
   const uniqueWords = getUniqueRandomWords(
     db.words,
@@ -71,3 +67,8 @@ function getUniqueRandomWords(
 
   return result;
 }
+
+export const WordService = {
+  entryDailyWords,
+  displayRandomWords,
+};

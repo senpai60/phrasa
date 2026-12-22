@@ -1,9 +1,7 @@
 import { app, BrowserWindow, ipcMain } from "electron";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-
-import { saveWordsToDailyCollection } from "./words/wordsService";
-import { checkDbWords, seedWordToDB } from "./db/wordDB";
+import { registerWordIPC } from "./words/wordsIpc";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -107,6 +105,6 @@ app.on("activate", () => {
 });
 
 app.whenReady().then(() => {
-  checkDbWords()
+  registerWordIPC();
   createWindow();
 });
