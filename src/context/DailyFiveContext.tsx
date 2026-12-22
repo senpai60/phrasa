@@ -5,6 +5,7 @@ type DailyFiveContextValue = {
   selectedWords: Word[];
   shuffleBatch: () => Promise<void>;
   selectWordInBatch: (wordItem: Word) => void;
+  entryDailyWords: (words: string[]) => Promise<void>;
 };
 
 export const DailyFiveContext = createContext<DailyFiveContextValue | null>(
@@ -37,9 +38,25 @@ export const DailyFiveProvider: React.FC<{ children: React.ReactNode }> = ({
     });
   };
 
+  const entryDailyWords = async (words: string[]) => {
+    const res = await window.WordsApi?.entryDailyWords(words);
+    if (!res) return;
+    if (!res.ok) {
+      console.log(res.reason);
+      return;
+    }
+    console.log(res.entry);
+  };
+
   return (
     <DailyFiveContext.Provider
-      value={{ randomWords, selectedWords, shuffleBatch, selectWordInBatch }}
+      value={{
+        randomWords,
+        selectedWords,
+        shuffleBatch,
+        selectWordInBatch,
+        entryDailyWords,
+      }}
     >
       {children}
     </DailyFiveContext.Provider>

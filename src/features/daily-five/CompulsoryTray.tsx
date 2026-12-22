@@ -3,7 +3,7 @@ import { ArrowRightIcon, CloseIcon } from "../../shared/Icons";
 import { useDailyFive } from "../../hooks/useDailyFive";
 
 export const CompulsoryTray: React.FC = () => {
-  const { selectedWords, selectWordInBatch } = useDailyFive();
+  const { selectedWords, selectWordInBatch, entryDailyWords } = useDailyFive();
   const remaining = 5 - selectedWords.length;
   const ready = remaining === 0;
 
@@ -50,7 +50,12 @@ export const CompulsoryTray: React.FC = () => {
         <button type="button" className="btn-ghost">
           Clear
         </button>
-        <button type="button" className="btn-primary" disabled={!ready}>
+        <button
+          onClick={() => entryDailyWords(selectedWords.map((w) => w.id))}
+          type="button"
+          className="btn-primary"
+          disabled={!ready}
+        >
           {ready ? "Commit 5 words" : `Choose ${remaining} more`}
           <ArrowRightIcon size={14} />
         </button>
