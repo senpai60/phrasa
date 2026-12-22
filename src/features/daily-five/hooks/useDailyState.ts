@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { getTodayKey } from '../../../shared';
-import { WordEntry, generateDailyPool } from '../../word-pool';
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { getTodayKey } from "../../../shared";
+import { WordEntry, generateDailyPool, WordCategory } from "../../word-pool";
 import {
   ArchivedDay,
   DailyProgress,
@@ -8,9 +8,9 @@ import {
   PoolSizeOption,
   REQUIRED_WORD_COUNT,
   ThemeMode,
-} from '../types';
+} from "../types";
 
-const STORAGE_KEY = 'pharasa.state.v1';
+const STORAGE_KEY = "pharasa.state.v1";
 
 function createFreshDaily(dateKey: string): DailyProgress {
   return {
@@ -27,24 +27,26 @@ function createFreshDaily(dateKey: string): DailyProgress {
 function loadInitialState(): PersistedAppState {
   const todayKey = getTodayKey();
   const fallback: PersistedAppState = {
-    theme: 'paper',
+    theme: "paper",
     poolSize: 12,
     customWords: [],
     daily: createFreshDaily(todayKey),
     archive: [],
   };
 
-  if (typeof window === 'undefined') return fallback;
+  if (typeof window === "undefined") return fallback;
 
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<PersistedAppState>;
 
-    const theme: ThemeMode = parsed.theme === 'ink' ? 'ink' : 'paper';
+    const theme: ThemeMode = parsed.theme === "ink" ? "ink" : "paper";
     const poolSize: PoolSizeOption =
       parsed.poolSize === 8 || parsed.poolSize === 16 ? parsed.poolSize : 12;
-    const customWords = Array.isArray(parsed.customWords) ? parsed.customWords : [];
+    const customWords = Array.isArray(parsed.customWords)
+      ? parsed.customWords
+      : [];
     const archive = Array.isArray(parsed.archive) ? parsed.archive : [];
 
     // Roll over gracefully if a new calendar day has begun
@@ -71,6 +73,24 @@ function loadInitialState(): PersistedAppState {
 export function useDailyState() {
   const [state, setState] = useState<PersistedAppState>(loadInitialState);
 
+  const DIFFICULTY_TO_CATEGORY: Record<Word["difficulty"], WordCategory> = {
+    easy: "Calm",
+    medium: "Sharp",
+    hard: "Literary",
+  };
+
+  function toWordEntry(word: Word) {
+    return {
+      id: word.id,
+      word: word.word,
+      phonetic: word.difficulty,
+      partOfSpeech: word.category[0] ?? "word",
+      definition: word.meaning,
+      example: word.example,
+      nuance: "",
+      category: DIFFICULTY_TO_CATEGORY[word.difficulty],
+    };
+  }
   useEffect(() => {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -80,20 +100,18 @@ export function useDailyState() {
   }, [state]);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', state.theme);
+    document.documentElement.setAttribute("data-theme", state.theme);
   }, [state.theme]);
 
-  const pool = useMemo(
-    () =>
-      generateDailyPool(
-        state.daily.dateKey,
-        state.poolSize,
-        state.daily.shuffleSalt,
-        state.customWords,
-        state.daily.draftIds
-      ),
-    [state.daily.dateKey, state.daily.shuffleSalt, state.daily.draftIds, state.poolSize, state.customWords]
-  );
+  const [pool, setPool] = useState<WordEntry[]>([]);
+
+  useEffect(() => {
+    window.WordsApi?.displayRandomWords().then((res) => {
+      if (res.ok) {
+        setPool(res.words.map(toWordEntry));
+      }
+    });
+  }, [state.daily.shuffleSalt]);
 
   const selectedWords = useMemo(() => {
     const byId = new Map<string, WordEntry>();
@@ -159,7 +177,7 @@ export function useDailyState() {
         prev.poolSize,
         prev.daily.shuffleSalt,
         prev.customWords,
-        prev.daily.draftIds
+        prev.daily.draftIds,
       );
       const byId = new Map<string, WordEntry>();
       for (const word of currentPool) byId.set(word.id, word);
@@ -174,14 +192,18 @@ export function useDailyState() {
       const entry: ArchivedDay = {
         dateKey: prev.daily.dateKey,
         words: committedWords,
-        usedIds: prev.daily.usedIds.filter((id) => prev.daily.draftIds.includes(id)),
+        usedIds: prev.daily.usedIds.filter((id) =>
+          prev.daily.draftIds.includes(id),
+        ),
         notes: prev.daily.notes,
         committedAt: new Date().toISOString(),
       };
 
-      const filteredArchive = prev.archive.filter((d) => d.dateKey !== prev.daily.dateKey);
+      const filteredArchive = prev.archive.filter(
+        (d) => d.dateKey !== prev.daily.dateKey,
+      );
       const nextArchive = [entry, ...filteredArchive].sort((a, b) =>
-        b.dateKey.localeCompare(a.dateKey)
+        b.dateKey.localeCompare(a.dateKey),
       );
 
       return {
@@ -219,7 +241,9 @@ export function useDailyState() {
         : [...prev.daily.usedIds, wordId];
 
       const nextArchive = prev.archive.map((day) =>
-        day.dateKey === prev.daily.dateKey ? { ...day, usedIds: nextUsedIds } : day
+        day.dateKey === prev.daily.dateKey
+          ? { ...day, usedIds: nextUsedIds }
+          : day,
       );
 
       return {
@@ -237,7 +261,7 @@ export function useDailyState() {
     setState((prev) => {
       const nextNotes = { ...prev.daily.notes, [wordId]: note };
       const nextArchive = prev.archive.map((day) =>
-        day.dateKey === prev.daily.dateKey ? { ...day, notes: nextNotes } : day
+        day.dateKey === prev.daily.dateKey ? { ...day, notes: nextNotes } : day,
       );
       return {
         ...prev,
@@ -274,7 +298,7 @@ export function useDailyState() {
   const toggleTheme = useCallback(() => {
     setState((prev) => ({
       ...prev,
-      theme: prev.theme === 'paper' ? 'ink' : 'paper',
+      theme: prev.theme === "paper" ? "ink" : "paper",
     }));
   }, []);
 

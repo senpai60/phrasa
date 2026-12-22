@@ -33,6 +33,7 @@ interface WindowControlsAPI {
 interface Window {
   ipcRenderer: import("electron").IpcRenderer;
   windowControls?: WindowControlsAPI;
+  WordsApi?: WordsApi;
 }
 
 interface WordsApi {

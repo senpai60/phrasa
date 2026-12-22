@@ -23,7 +23,12 @@ export function readDB(): MainDb {
   }
 
   const raw = fs.readFileSync(dbPath, "utf-8");
-  return JSON.parse(raw) as MainDb;
+  const parsed = JSON.parse(raw) as Partial<MainDb>;
+  return {
+    ...defaultDB,
+    ...parsed,
+    preferences: { ...defaultDB.preferences, ...parsed.preferences },
+  };
 }
 
 export function writeDB(data: MainDb): void {

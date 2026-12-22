@@ -1,7 +1,7 @@
-import React from 'react';
-import { WordEntry } from '../types';
-import { CheckIcon, ExpandIcon, PlusIcon, VolumeIcon } from '../../../shared';
-import { speakWord } from '../../../shared';
+import React from "react";
+import { WordEntry } from "../types";
+import { CheckIcon, ExpandIcon, PlusIcon, VolumeIcon } from "../../../shared";
+import { speakWord } from "../../../shared";
 
 interface WordPoolCardProps {
   entry: WordEntry;
@@ -22,14 +22,14 @@ export const WordPoolCard: React.FC<WordPoolCardProps> = ({
 
   return (
     <article
-      className={`pool-card${selected ? ' is-selected' : ''}${isDimmed ? ' is-dimmed' : ''}`}
+      className={`pool-card${selected ? " is-selected" : ""}${isDimmed ? " is-dimmed" : ""}`}
       role="button"
       tabIndex={0}
       aria-pressed={selected}
-      aria-label={`${selected ? 'Remove' : 'Select'} word ${entry.word}`}
+      aria-label={`${selected ? "Remove" : "Select"} word ${entry.word}`}
       onClick={() => onToggle(entry)}
       onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
+        if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
           onToggle(entry);
         }
@@ -47,8 +47,10 @@ export const WordPoolCard: React.FC<WordPoolCardProps> = ({
       <p className="pool-card-def">{entry.definition}</p>
 
       <div className="pool-card-footer">
-        <span className={`category-pill${entry.isCustom ? ' custom-badge' : ''}`}>
-          {entry.isCustom ? 'Custom' : entry.category}
+        <span
+          className={`category-pill${entry.isCustom ? " custom-badge" : ""}`}
+        >
+          {entry.isCustom ? "Custom" : entry.category}
         </span>
 
         <div className="card-inline-actions">

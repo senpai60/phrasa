@@ -20,15 +20,82 @@ function readDB() {
     return defaultDB;
   }
   const raw = fs.readFileSync(dbPath, "utf-8");
-  return JSON.parse(raw);
+  const parsed = JSON.parse(raw);
+  return {
+    ...defaultDB,
+    ...parsed,
+    preferences: { ...defaultDB.preferences, ...parsed.preferences }
+  };
 }
-const checkDbWords = () => {
+function writeDB(data) {
+  const dbPath = getDbPath();
+  fs.writeFileSync(dbPath, JSON.stringify(data, null, 2), "utf-8");
+}
+function entryDailyWords(words) {
+  const uniqueWords = Array.from(
+    new Set(words.map((word) => word.trim()).filter(Boolean))
+  );
+  if (uniqueWords.length !== 5)
+    return {
+      ok: false,
+      reason: `no valid words provided the expected word count should be 5`
+    };
   const db = readDB();
-  const words = db.words;
-  for (const word of words) {
-    console.log(word);
+  const today = Date.now().toLocaleString().split("T")[0];
+  const existing = db.dailyWordEntry.filter((entry) => entry.date === today);
+  if (existing) {
+    return {
+      ok: false,
+      reason: "Today's 5 words are already locked."
+    };
   }
+  const newEntry = { date: today, wordIDS: uniqueWords };
+  db.dailyWordEntry.push(newEntry);
+  writeDB(db);
+  return { ok: true, entry: newEntry };
+}
+function displayRandomWords() {
+  const db = readDB();
+  const uniqueWords = getUniqueRandomWords(
+    db.words,
+    db.dailyWordEntry,
+    db.preferences.dailyRandomPoolSize
+  );
+  return { ok: true, words: uniqueWords };
+}
+function getUniqueRandomWords(bigWords, savedWords, count) {
+  const savedSet = new Set(savedWords.flatMap((e) => e.wordIDS));
+  const pickedSet = /* @__PURE__ */ new Set();
+  const result = [];
+  const n = bigWords.length;
+  if (n === 0 || count <= 0) return result;
+  const maxAttempts = count * 10;
+  let attempts = 0;
+  while (result.length < count && attempts < maxAttempts) {
+    attempts++;
+    const randomIndex = Math.floor(Math.random() * n);
+    const word = bigWords[randomIndex];
+    if (!savedSet.has(word.id) && !pickedSet.has(word.id)) {
+      pickedSet.add(word.id);
+      result.push(word);
+    }
+  }
+  return result;
+}
+const WordService = {
+  entryDailyWords,
+  displayRandomWords
 };
+function registerWordIPC() {
+  ipcMain.handle(
+    "words:entryDailyWords",
+    (_e, words) => WordService.entryDailyWords(words)
+  );
+  ipcMain.handle(
+    "words:displayRandomWords",
+    () => WordService.displayRandomWords()
+  );
+}
 const __dirname$1 = path.dirname(fileURLToPath(import.meta.url));
 process.env.APP_ROOT = path.join(__dirname$1, "..");
 const VITE_DEV_SERVER_URL = process.env["VITE_DEV_SERVER_URL"];
@@ -96,7 +163,7 @@ app.on("activate", () => {
   }
 });
 app.whenReady().then(() => {
-  checkDbWords();
+  registerWordIPC();
   createWindow();
 });
 export {
