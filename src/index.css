@@ -1,4 +1,4 @@
-@import './styles/tokens.css';
+@import "./styles/tokens.css";
 
 *,
 *::before,
@@ -80,11 +80,59 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 18px clamp(20px, 5vw, 48px);
-  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  height: 62px;
+  padding: 0 12px 0 clamp(20px, 3vw, 32px);
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 68%, transparent);
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+}
+
+.win-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.win-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  color: var(--ink-secondary);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.win-btn:hover {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.win-btn.is-close:hover {
+  background: var(--terracotta);
+  color: #fcfbf8;
 }
 
 .brand {
@@ -232,7 +280,7 @@ button:disabled {
 
 .track-calendar {
   position: sticky;
-  top: 86px;
+  top: 80px;
 }
 
 .cal-card {
@@ -450,7 +498,9 @@ button:disabled {
 }
 
 .cal-cell.is-selected {
-  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--ink);
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 3.5px var(--ink);
 }
 
 .cal-dots {
@@ -727,7 +777,7 @@ button:disabled {
 /* Compulsory 5-Word Tray */
 .tray-card {
   position: sticky;
-  top: 79px;
+  top: 76px;
   z-index: 15;
   background: color-mix(in srgb, var(--surface) 92%, transparent);
   backdrop-filter: blur(14px);
@@ -809,8 +859,7 @@ button:disabled {
   padding: 0 10px;
   font-size: 12px;
   color: var(--ink-faint);
-  transition:
-    all var(--duration-fast) var(--ease-out);
+  transition: all var(--duration-fast) var(--ease-out);
   overflow: hidden;
 }
 
@@ -848,7 +897,9 @@ button:disabled {
   color: var(--sage);
   opacity: 0.7;
   flex-shrink: 0;
-  transition: opacity var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
 }
 
 .tray-slot-remove:hover {
@@ -1061,7 +1112,9 @@ button:disabled {
   align-items: center;
   justify-content: center;
   color: var(--ink-muted);
-  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
 }
 
 .mini-icon-btn:hover {

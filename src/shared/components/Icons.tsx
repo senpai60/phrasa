@@ -118,3 +118,28 @@ export const ChevronRightIcon: React.FC<IconProps> = ({ size = 14, className }) 
     <path d="m9 18 6-6-6-6" />
   </svg>
 );
+
+export const WinMinimizeIcon: React.FC<IconProps> = ({ size = 13, className }) => (
+  <svg {...baseProps(size, className)} strokeWidth={1.4}>
+    <path d="M5 12h14" />
+  </svg>
+);
+
+export const WinMaximizeIcon: React.FC<IconProps> = ({ size = 11, className }) => (
+  <svg {...baseProps(size, className)} strokeWidth={1.5}>
+    <rect x="4" y="4" width="16" height="16" rx="2.5" />
+  </svg>
+);
+
+export const WinRestoreIcon: React.FC<IconProps> = ({ size = 12, className }) => (
+  <svg {...baseProps(size, className)} strokeWidth={1.5}>
+    <rect x="4" y="8" width="12" height="12" rx="2" />
+    <path d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2" />
+  </svg>
+);
+
+export const WinCloseIcon: React.FC<IconProps> = ({ size = 13, className }) => (
+  <svg {...baseProps(size, className)} strokeWidth={1.5}>
+    <path d="M18 6 6 18M6 6l12 12" />
+  </svg>
+);
