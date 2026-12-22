@@ -11,7 +11,17 @@ import {
 } from "../../shared/Icons";
 import { PreferencesModal } from "../preferences/PreferencesModal";
 
-export const Header: React.FC = () => {
+type HeaderProps = {
+  activeTab: "today" | "archive";
+  onTabChange: (tab: "today" | "archive") => void;
+  archiveCount: number;
+};
+
+export const Header: React.FC<HeaderProps> = ({
+  activeTab,
+  onTabChange,
+  archiveCount,
+}) => {
   const [appearance, setAppearance] = useState<"paper" | "ink">("paper");
   const [poolSize, setPoolSize] = useState<8 | 12 | 16>(8);
   const [hasApiKey, setHasApiKey] = useState(false);
@@ -59,12 +69,22 @@ export const Header: React.FC = () => {
         </div>
 
         <nav className="nav-tabs no-drag">
-          <button type="button" className="nav-tab is-active">
+          <button
+            type="button"
+            className={`nav-tab${activeTab === "today" ? " is-active" : ""}`}
+            onClick={() => onTabChange("today")}
+          >
             Today
           </button>
-          <button type="button" className="nav-tab">
+          <button
+            type="button"
+            className={`nav-tab${activeTab === "archive" ? " is-active" : ""}`}
+            onClick={() => onTabChange("archive")}
+          >
             Archive
-            <span className="nav-tab-badge">4</span>
+            {archiveCount > 0 && (
+              <span className="nav-tab-badge">{archiveCount}</span>
+            )}
           </button>
         </nav>
 

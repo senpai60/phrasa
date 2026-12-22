@@ -56,3 +56,7 @@ contextBridge.exposeInMainWorld("PreferencesApi", {
   updateDailyRandomPoolSize: (count: 8 | 12 | 16) =>
     ipcRenderer.invoke("preferences:updateDailyRandomPoolSize", count),
 });
+
+contextBridge.exposeInMainWorld("ArchiveApi", {
+  get: () => ipcRenderer.invoke("archive:get"),
+});

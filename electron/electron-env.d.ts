@@ -35,6 +35,7 @@ interface Window {
   windowControls?: WindowControlsAPI;
   WordsApi?: WordsApi;
   PreferencesApi?: PreferencesApi;
+  ArchiveApi?: ArchiveApi;
 }
 
 interface WordsApi {
@@ -56,4 +57,13 @@ interface PreferencesApi {
   ) => Promise<{ ok: true; updated: boolean } | { ok: false; reason: string }>;
   updateAppearance: (mode: "paper" | "ink") => Promise<{ ok: true }>;
   updateDailyRandomPoolSize: (count: 8 | 12 | 16) => Promise<{ ok: true }>;
+}
+
+interface ArchiveDay {
+  date: string;
+  words: Word[];
+}
+
+interface ArchiveApi {
+  get: () => Promise<{ ok: true; days: ArchiveDay[] }>;
 }
