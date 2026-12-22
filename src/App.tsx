@@ -1,11 +1,13 @@
-import { Header } from './components/Header';
-import { CompulsoryTray } from './components/CompulsoryTray';
-import { WordPool } from './components/WordPool';
-import { TrackCalendar } from './components/TrackCalendar';
+import { Header } from "./features/header/Header";
+import { CompulsoryTray } from "./features/daily-five/CompulsoryTray";
+import { WordPool } from "./features/words/WordPool";
+import { TrackCalendar } from "./features/calendar/TrackCalendar";
+import { DailyFiveProvider } from "./context/DailyFiveContext";
 
 function App() {
   return (
-    <div className="app-shell">
+    <DailyFiveProvider>
+      <div className="app-shell">
       <Header />
 
       <main className="app-main">
@@ -20,7 +22,8 @@ function App() {
                 </div>
                 <h1 className="page-title">Choose five words for today</h1>
                 <p className="page-subtitle">
-                  Browse today’s random draw and pick exactly five compulsory words to lock in for the day.
+                  Browse today’s random draw and pick exactly five compulsory
+                  words to lock in for the day.
                 </p>
               </div>
             </div>
@@ -36,7 +39,8 @@ function App() {
       <footer className="app-footer">
         PHARASA · FIVE COMPULSORY WORDS, ONE QUIET DAY AT A TIME
       </footer>
-    </div>
+      </div>
+    </DailyFiveProvider>
   );
 }
 

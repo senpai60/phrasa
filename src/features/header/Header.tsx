@@ -6,7 +6,7 @@ import {
   WinCloseIcon,
   WinMaximizeIcon,
   WinMinimizeIcon,
-} from './Icons';
+} from '../../shared/Icons';
 
 export const Header: React.FC = () => {
   return (

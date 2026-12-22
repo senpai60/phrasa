@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronLeftIcon, ChevronRightIcon, FlameIcon } from './Icons';
+import { ChevronLeftIcon, ChevronRightIcon, FlameIcon } from '../../shared/Icons';
 
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
