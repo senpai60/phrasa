@@ -1,5 +1,9 @@
 import { readDB, writeDB } from "../db/jsonDB";
 
+function getTodayDate(): string {
+  return new Date().toLocaleDateString("en-CA"); // local YYYY-MM-DD
+}
+
 function entryDailyWords(words: string[]): SavedDailyResult {
   const uniqueWords = Array.from(
     new Set(words.map((word) => word.trim()).filter(Boolean)),
@@ -12,9 +16,9 @@ function entryDailyWords(words: string[]): SavedDailyResult {
     };
 
   const db = readDB();
-  const today = Date.now().toLocaleString().split("T")[0];
+  const today = getTodayDate();
 
-  const existing = db.dailyWordEntry.filter((entry) => entry.date === today);
+  const existing = db.dailyWordEntry.find((entry) => entry.date === today);
 
   if (existing) {
     return {
@@ -68,7 +72,21 @@ function getUniqueRandomWords(
   return result;
 }
 
+function getTodaysWords(): TodaysWordsResult {
+  const db = readDB();
+  const today = getTodayDate();
+  const entry = db.dailyWordEntry.find((e) => e.date === today);
+
+  if (entry) {
+    const words = db.words.filter((w) => entry.wordIDS.includes(w.id));
+    return { ok: true, locked: true, words };
+  }
+
+  return { ok: true, locked: false, words: displayRandomWords().words };
+}
+
 export const WordService = {
   entryDailyWords,
   displayRandomWords,
+  getTodaysWords,
 };

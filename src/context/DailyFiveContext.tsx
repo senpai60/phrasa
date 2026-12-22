@@ -1,6 +1,8 @@
-import React, { createContext, useState } from "react";
+import React, { createContext, useEffect, useState } from "react";
 
 type DailyFiveContextValue = {
+  locked: boolean;
+  todaysWords: Word[];
   randomWords: Word[];
   selectedWords: Word[];
   shuffleBatch: () => Promise<void>;
@@ -15,8 +17,23 @@ export const DailyFiveContext = createContext<DailyFiveContextValue | null>(
 export const DailyFiveProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
+  const [locked, setLocked] = useState(false);
+  const [todaysWords, setTodaysWords] = useState<Word[]>([]);
   const [randomWords, setRandomWords] = useState<Word[]>([]);
   const [selectedWords, setSelectedWords] = useState<Word[]>([]);
+
+  useEffect(() => {
+    window.WordsApi?.getTodaysWords().then((res) => {
+      if (!res?.ok) return;
+      if (res.locked) {
+        setLocked(true);
+        setTodaysWords(res.words);
+      } else {
+        setLocked(false);
+        setRandomWords(res.words);
+      }
+    });
+  }, []);
 
   const shuffleBatch = async () => {
     const res = await window.WordsApi?.displayRandomWords();
@@ -45,12 +62,18 @@ export const DailyFiveProvider: React.FC<{ children: React.ReactNode }> = ({
       console.log(res.reason);
       return;
     }
-    console.log(res.entry);
+
+    const saved = selectedWords.filter((w) => res.entry.wordIDS.includes(w.id));
+    setTodaysWords(saved);
+    setSelectedWords([]);
+    setLocked(true);
   };
 
   return (
     <DailyFiveContext.Provider
       value={{
+        locked,
+        todaysWords,
         randomWords,
         selectedWords,
         shuffleBatch,

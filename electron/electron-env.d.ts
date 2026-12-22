@@ -39,4 +39,5 @@ interface Window {
 interface WordsApi {
   entryDailyWords: (words: string[]) => Promise<SavedDailyResult>;
   displayRandomWords: () => Promise<DisplayRandomWordsResult>;
+  getTodaysWords: () => Promise<TodaysWordsResult>;
 }

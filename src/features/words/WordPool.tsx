@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { PlusIcon, ShuffleIcon } from "../../shared/Icons";
 import { WordCard } from "./WordCard";
 import { useDailyFive } from "../../hooks/useDailyFive";
@@ -69,9 +69,6 @@ const SAMPLE_WORDS = [
 
 export const WordPool: React.FC = () => {
   const { randomWords, shuffleBatch } = useDailyFive();
-  useEffect(() => {
-    shuffleBatch();
-  }, []);
   return (
     <section>
       <div className="pool-toolbar">

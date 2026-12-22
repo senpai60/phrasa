@@ -1,173 +1,139 @@
-import { app, ipcMain, BrowserWindow } from "electron";
-import { fileURLToPath } from "node:url";
-import path from "node:path";
-import fs from "node:fs";
-const defaultDB = {
+import { app as m, ipcMain as d, BrowserWindow as S } from "electron";
+import { fileURLToPath as v } from "node:url";
+import r from "node:path";
+import c from "node:fs";
+const f = {
   words: [],
   conversations: [],
   dailyWordEntry: [],
   preferences: { appearance: "paper", dailyRandomPoolSize: 8 }
 };
-function getDbPath() {
-  const dir = app.getPath("userData");
-  fs.mkdirSync(dir, { recursive: true });
-  return path.join(dir, "phrasaDB.json");
+function W() {
+  const o = m.getPath("userData");
+  return c.mkdirSync(o, { recursive: !0 }), r.join(o, "phrasaDB.json");
 }
-function readDB() {
-  const dbPath = getDbPath();
-  if (!fs.existsSync(dbPath)) {
-    fs.writeFileSync(dbPath, JSON.stringify(defaultDB, null, 2), "utf-8");
-    return defaultDB;
-  }
-  const raw = fs.readFileSync(dbPath, "utf-8");
-  const parsed = JSON.parse(raw);
+function h() {
+  const o = W();
+  if (!c.existsSync(o))
+    return c.writeFileSync(o, JSON.stringify(f, null, 2), "utf-8"), f;
+  const n = c.readFileSync(o, "utf-8"), t = JSON.parse(n);
   return {
-    ...defaultDB,
-    ...parsed,
-    preferences: { ...defaultDB.preferences, ...parsed.preferences }
+    ...f,
+    ...t,
+    preferences: { ...f.preferences, ...t.preferences }
   };
 }
-function writeDB(data) {
-  const dbPath = getDbPath();
-  fs.writeFileSync(dbPath, JSON.stringify(data, null, 2), "utf-8");
+function z(o) {
+  const n = W();
+  c.writeFileSync(n, JSON.stringify(o, null, 2), "utf-8");
 }
-function entryDailyWords(words) {
-  const uniqueWords = Array.from(
-    new Set(words.map((word) => word.trim()).filter(Boolean))
+function R() {
+  return (/* @__PURE__ */ new Date()).toLocaleDateString("en-CA");
+}
+function T(o) {
+  const n = Array.from(
+    new Set(o.map((a) => a.trim()).filter(Boolean))
   );
-  if (uniqueWords.length !== 5)
+  if (n.length !== 5)
     return {
-      ok: false,
-      reason: `no valid words provided the expected word count should be 5`
+      ok: !1,
+      reason: "no valid words provided the expected word count should be 5"
     };
-  const db = readDB();
-  const today = Date.now().toLocaleString().split("T")[0];
-  const existing = db.dailyWordEntry.filter((entry) => entry.date === today);
-  if (existing) {
+  const t = h(), i = R();
+  if (t.dailyWordEntry.find((a) => a.date === i))
     return {
-      ok: false,
+      ok: !1,
       reason: "Today's 5 words are already locked."
     };
+  const s = { date: i, wordIDS: n };
+  return t.dailyWordEntry.push(s), z(t), { ok: !0, entry: s };
+}
+function D() {
+  const o = h();
+  return { ok: !0, words: b(
+    o.words,
+    o.dailyWordEntry,
+    o.preferences.dailyRandomPoolSize
+  ) };
+}
+function b(o, n, t) {
+  const i = new Set(n.flatMap((p) => p.wordIDS)), l = /* @__PURE__ */ new Set(), s = [], a = o.length;
+  if (a === 0 || t <= 0) return s;
+  const _ = t * 10;
+  let g = 0;
+  for (; s.length < t && g < _; ) {
+    g++;
+    const p = Math.floor(Math.random() * a), u = o[p];
+    !i.has(u.id) && !l.has(u.id) && (l.add(u.id), s.push(u));
   }
-  const newEntry = { date: today, wordIDS: uniqueWords };
-  db.dailyWordEntry.push(newEntry);
-  writeDB(db);
-  return { ok: true, entry: newEntry };
+  return s;
 }
-function displayRandomWords() {
-  const db = readDB();
-  const uniqueWords = getUniqueRandomWords(
-    db.words,
-    db.dailyWordEntry,
-    db.preferences.dailyRandomPoolSize
-  );
-  return { ok: true, words: uniqueWords };
+function I() {
+  const o = h(), n = R(), t = o.dailyWordEntry.find((i) => i.date === n);
+  return t ? { ok: !0, locked: !0, words: o.words.filter((l) => t.wordIDS.includes(l.id)) } : { ok: !0, locked: !1, words: D().words };
 }
-function getUniqueRandomWords(bigWords, savedWords, count) {
-  const savedSet = new Set(savedWords.flatMap((e) => e.wordIDS));
-  const pickedSet = /* @__PURE__ */ new Set();
-  const result = [];
-  const n = bigWords.length;
-  if (n === 0 || count <= 0) return result;
-  const maxAttempts = count * 10;
-  let attempts = 0;
-  while (result.length < count && attempts < maxAttempts) {
-    attempts++;
-    const randomIndex = Math.floor(Math.random() * n);
-    const word = bigWords[randomIndex];
-    if (!savedSet.has(word.id) && !pickedSet.has(word.id)) {
-      pickedSet.add(word.id);
-      result.push(word);
-    }
-  }
-  return result;
-}
-const WordService = {
-  entryDailyWords,
-  displayRandomWords
+const w = {
+  entryDailyWords: T,
+  displayRandomWords: D,
+  getTodaysWords: I
 };
-function registerWordIPC() {
-  ipcMain.handle(
+function k() {
+  d.handle(
     "words:entryDailyWords",
-    (_e, words) => WordService.entryDailyWords(words)
-  );
-  ipcMain.handle(
+    (o, n) => w.entryDailyWords(n)
+  ), d.handle(
     "words:displayRandomWords",
-    () => WordService.displayRandomWords()
-  );
+    () => w.displayRandomWords()
+  ), d.handle("words:getTodaysWords", () => w.getTodaysWords());
 }
-const __dirname$1 = path.dirname(fileURLToPath(import.meta.url));
-process.env.APP_ROOT = path.join(__dirname$1, "..");
-const VITE_DEV_SERVER_URL = process.env["VITE_DEV_SERVER_URL"];
-const MAIN_DIST = path.join(process.env.APP_ROOT, "dist-electron");
-const RENDERER_DIST = path.join(process.env.APP_ROOT, "dist");
-process.env.VITE_PUBLIC = VITE_DEV_SERVER_URL ? path.join(process.env.APP_ROOT, "public") : RENDERER_DIST;
-let win;
-function createWindow() {
-  win = new BrowserWindow({
+const x = r.dirname(v(import.meta.url));
+process.env.APP_ROOT = r.join(x, "..");
+const y = process.env.VITE_DEV_SERVER_URL, B = r.join(process.env.APP_ROOT, "dist-electron"), P = r.join(process.env.APP_ROOT, "dist");
+process.env.VITE_PUBLIC = y ? r.join(process.env.APP_ROOT, "public") : P;
+let e;
+function E() {
+  e = new S({
     title: "Pharasa",
     width: 1200,
     height: 800,
     minWidth: 820,
     minHeight: 560,
-    frame: false,
+    frame: !1,
     backgroundColor: "#f6f4ef",
-    autoHideMenuBar: true,
-    icon: path.join(process.env.VITE_PUBLIC, "electron-vite.svg"),
+    autoHideMenuBar: !0,
+    icon: r.join(process.env.VITE_PUBLIC, "electron-vite.svg"),
     webPreferences: {
-      preload: path.join(__dirname$1, "preload.mjs")
+      preload: r.join(x, "preload.mjs")
     }
-  });
-  win.webContents.on("did-finish-load", () => {
-    win == null ? void 0 : win.webContents.send("main-process-message", (/* @__PURE__ */ new Date()).toLocaleString());
-    win == null ? void 0 : win.webContents.send("window:maximized", win.isMaximized());
-  });
-  win.on("maximize", () => {
-    win == null ? void 0 : win.webContents.send("window:maximized", true);
-  });
-  win.on("unmaximize", () => {
-    win == null ? void 0 : win.webContents.send("window:maximized", false);
-  });
-  if (VITE_DEV_SERVER_URL) {
-    win.loadURL(VITE_DEV_SERVER_URL);
-  } else {
-    win.loadFile(path.join(RENDERER_DIST, "index.html"));
-  }
+  }), e.webContents.on("did-finish-load", () => {
+    e == null || e.webContents.send("main-process-message", (/* @__PURE__ */ new Date()).toLocaleString()), e == null || e.webContents.send("window:maximized", e.isMaximized());
+  }), e.on("maximize", () => {
+    e == null || e.webContents.send("window:maximized", !0);
+  }), e.on("unmaximize", () => {
+    e == null || e.webContents.send("window:maximized", !1);
+  }), y ? e.loadURL(y) : e.loadFile(r.join(P, "index.html"));
 }
-ipcMain.on("window:minimize", () => {
-  win == null ? void 0 : win.minimize();
+d.on("window:minimize", () => {
+  e == null || e.minimize();
 });
-ipcMain.on("window:toggle-maximize", () => {
-  if (!win) return;
-  if (win.isMaximized()) {
-    win.unmaximize();
-  } else {
-    win.maximize();
-  }
+d.on("window:toggle-maximize", () => {
+  e && (e.isMaximized() ? e.unmaximize() : e.maximize());
 });
-ipcMain.on("window:close", () => {
-  win == null ? void 0 : win.close();
+d.on("window:close", () => {
+  e == null || e.close();
 });
-ipcMain.handle("window:is-maximized", () => {
-  return (win == null ? void 0 : win.isMaximized()) ?? false;
+d.handle("window:is-maximized", () => (e == null ? void 0 : e.isMaximized()) ?? !1);
+m.on("window-all-closed", () => {
+  process.platform !== "darwin" && (m.quit(), e = null);
 });
-app.on("window-all-closed", () => {
-  if (process.platform !== "darwin") {
-    app.quit();
-    win = null;
-  }
+m.on("activate", () => {
+  S.getAllWindows().length === 0 && E();
 });
-app.on("activate", () => {
-  if (BrowserWindow.getAllWindows().length === 0) {
-    createWindow();
-  }
-});
-app.whenReady().then(() => {
-  registerWordIPC();
-  createWindow();
+m.whenReady().then(() => {
+  k(), E();
 });
 export {
-  MAIN_DIST,
-  RENDERER_DIST,
-  VITE_DEV_SERVER_URL
+  B as MAIN_DIST,
+  P as RENDERER_DIST,
+  y as VITE_DEV_SERVER_URL
 };
