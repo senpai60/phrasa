@@ -1,52 +1,106 @@
-import { ipcMain as n, app as o, BrowserWindow as t } from "electron";
-import { fileURLToPath as d } from "node:url";
-import i from "node:path";
-const a = i.dirname(d(import.meta.url));
-process.env.APP_ROOT = i.join(a, "..");
-const s = process.env.VITE_DEV_SERVER_URL, f = i.join(process.env.APP_ROOT, "dist-electron"), m = i.join(process.env.APP_ROOT, "dist");
-process.env.VITE_PUBLIC = s ? i.join(process.env.APP_ROOT, "public") : m;
-let e;
-function r() {
-  e = new t({
+import { app, ipcMain, BrowserWindow } from "electron";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import fs from "node:fs";
+const defaultDB = {
+  words: [],
+  conversations: [],
+  dailyWordEntry: [],
+  preferences: { appearance: "paper", dailyRandomPoolSize: 8 }
+};
+function getDbPath() {
+  const dir = app.getPath("userData");
+  fs.mkdirSync(dir, { recursive: true });
+  return path.join(dir, "phrasaDB.json");
+}
+function readDB() {
+  const dbPath = getDbPath();
+  if (!fs.existsSync(dbPath)) {
+    fs.writeFileSync(dbPath, JSON.stringify(defaultDB, null, 2), "utf-8");
+    return defaultDB;
+  }
+  const raw = fs.readFileSync(dbPath, "utf-8");
+  return JSON.parse(raw);
+}
+const checkDbWords = () => {
+  const db = readDB();
+  const words = db.words;
+  for (const word of words) {
+    console.log(word);
+  }
+};
+const __dirname$1 = path.dirname(fileURLToPath(import.meta.url));
+process.env.APP_ROOT = path.join(__dirname$1, "..");
+const VITE_DEV_SERVER_URL = process.env["VITE_DEV_SERVER_URL"];
+const MAIN_DIST = path.join(process.env.APP_ROOT, "dist-electron");
+const RENDERER_DIST = path.join(process.env.APP_ROOT, "dist");
+process.env.VITE_PUBLIC = VITE_DEV_SERVER_URL ? path.join(process.env.APP_ROOT, "public") : RENDERER_DIST;
+let win;
+function createWindow() {
+  win = new BrowserWindow({
     title: "Pharasa",
     width: 1200,
     height: 800,
     minWidth: 820,
     minHeight: 560,
-    frame: !1,
+    frame: false,
     backgroundColor: "#f6f4ef",
-    autoHideMenuBar: !0,
-    icon: i.join(process.env.VITE_PUBLIC, "electron-vite.svg"),
+    autoHideMenuBar: true,
+    icon: path.join(process.env.VITE_PUBLIC, "electron-vite.svg"),
     webPreferences: {
-      preload: i.join(a, "preload.mjs")
+      preload: path.join(__dirname$1, "preload.mjs")
     }
-  }), e.webContents.on("did-finish-load", () => {
-    e == null || e.webContents.send("main-process-message", (/* @__PURE__ */ new Date()).toLocaleString()), e == null || e.webContents.send("window:maximized", e.isMaximized());
-  }), e.on("maximize", () => {
-    e == null || e.webContents.send("window:maximized", !0);
-  }), e.on("unmaximize", () => {
-    e == null || e.webContents.send("window:maximized", !1);
-  }), s ? e.loadURL(s) : e.loadFile(i.join(m, "index.html"));
+  });
+  win.webContents.on("did-finish-load", () => {
+    win == null ? void 0 : win.webContents.send("main-process-message", (/* @__PURE__ */ new Date()).toLocaleString());
+    win == null ? void 0 : win.webContents.send("window:maximized", win.isMaximized());
+  });
+  win.on("maximize", () => {
+    win == null ? void 0 : win.webContents.send("window:maximized", true);
+  });
+  win.on("unmaximize", () => {
+    win == null ? void 0 : win.webContents.send("window:maximized", false);
+  });
+  if (VITE_DEV_SERVER_URL) {
+    win.loadURL(VITE_DEV_SERVER_URL);
+  } else {
+    win.loadFile(path.join(RENDERER_DIST, "index.html"));
+  }
 }
-n.on("window:minimize", () => {
-  e == null || e.minimize();
+ipcMain.on("window:minimize", () => {
+  win == null ? void 0 : win.minimize();
 });
-n.on("window:toggle-maximize", () => {
-  e && (e.isMaximized() ? e.unmaximize() : e.maximize());
+ipcMain.on("window:toggle-maximize", () => {
+  if (!win) return;
+  if (win.isMaximized()) {
+    win.unmaximize();
+  } else {
+    win.maximize();
+  }
 });
-n.on("window:close", () => {
-  e == null || e.close();
+ipcMain.on("window:close", () => {
+  win == null ? void 0 : win.close();
 });
-n.handle("window:is-maximized", () => (e == null ? void 0 : e.isMaximized()) ?? !1);
-o.on("window-all-closed", () => {
-  process.platform !== "darwin" && (o.quit(), e = null);
+ipcMain.handle("window:is-maximized", () => {
+  return (win == null ? void 0 : win.isMaximized()) ?? false;
 });
-o.on("activate", () => {
-  t.getAllWindows().length === 0 && r();
+app.on("window-all-closed", () => {
+  if (process.platform !== "darwin") {
+    app.quit();
+    win = null;
+  }
 });
-o.whenReady().then(r);
+app.on("activate", () => {
+  if (BrowserWindow.getAllWindows().length === 0) {
+    createWindow();
+  }
+});
+app.whenReady().then(() => {
+  checkDbWords();
+  createWindow();
+});
 export {
-  f as MAIN_DIST,
-  m as RENDERER_DIST,
-  s as VITE_DEV_SERVER_URL
+  MAIN_DIST,
+  RENDERER_DIST,
+  VITE_DEV_SERVER_URL
 };

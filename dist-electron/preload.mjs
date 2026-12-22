@@ -1,1 +1,35 @@
-"use strict";const e=require("electron");e.contextBridge.exposeInMainWorld("ipcRenderer",{on(...i){const[n,r]=i;return e.ipcRenderer.on(n,(o,...d)=>r(o,...d))},off(...i){const[n,...r]=i;return e.ipcRenderer.off(n,...r)},send(...i){const[n,...r]=i;return e.ipcRenderer.send(n,...r)},invoke(...i){const[n,...r]=i;return e.ipcRenderer.invoke(n,...r)}});e.contextBridge.exposeInMainWorld("windowControls",{minimize:()=>e.ipcRenderer.send("window:minimize"),toggleMaximize:()=>e.ipcRenderer.send("window:toggle-maximize"),close:()=>e.ipcRenderer.send("window:close"),isMaximized:()=>e.ipcRenderer.invoke("window:is-maximized"),onMaximizedChange:i=>{const n=(r,o)=>{i(o)};return e.ipcRenderer.on("window:maximized",n),()=>{e.ipcRenderer.off("window:maximized",n)}}});
+"use strict";
+const electron = require("electron");
+electron.contextBridge.exposeInMainWorld("ipcRenderer", {
+  on(...args) {
+    const [channel, listener] = args;
+    return electron.ipcRenderer.on(channel, (event, ...args2) => listener(event, ...args2));
+  },
+  off(...args) {
+    const [channel, ...omit] = args;
+    return electron.ipcRenderer.off(channel, ...omit);
+  },
+  send(...args) {
+    const [channel, ...omit] = args;
+    return electron.ipcRenderer.send(channel, ...omit);
+  },
+  invoke(...args) {
+    const [channel, ...omit] = args;
+    return electron.ipcRenderer.invoke(channel, ...omit);
+  }
+});
+electron.contextBridge.exposeInMainWorld("windowControls", {
+  minimize: () => electron.ipcRenderer.send("window:minimize"),
+  toggleMaximize: () => electron.ipcRenderer.send("window:toggle-maximize"),
+  close: () => electron.ipcRenderer.send("window:close"),
+  isMaximized: () => electron.ipcRenderer.invoke("window:is-maximized"),
+  onMaximizedChange: (callback) => {
+    const handler = (_event, maximized) => {
+      callback(maximized);
+    };
+    electron.ipcRenderer.on("window:maximized", handler);
+    return () => {
+      electron.ipcRenderer.off("window:maximized", handler);
+    };
+  }
+});
