@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 type ArchiveViewProps = {
   onCountChange?: (count: number) => void;
@@ -18,6 +19,7 @@ function formatDateLabel(dateKey: string) {
 export const ArchiveView: React.FC<ArchiveViewProps> = ({ onCountChange }) => {
   const [days, setDays] = useState<ArchiveDay[]>([]);
   const [query, setQuery] = useState("");
+  const navigate = useNavigate();
 
   useEffect(() => {
     window.ArchiveApi?.get().then((res) => {
@@ -97,12 +99,17 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({ onCountChange }) => {
                 ) : (
                   <div className="archive-words">
                     {day.words.map((word) => (
-                      <div key={word.id} className="archive-word-chip">
+                      <button
+                        key={word.id}
+                        type="button"
+                        className="archive-word-chip"
+                        onClick={() => navigate(`/word/${word.id}`)}
+                      >
                         <span className="archive-word-name">{word.word}</span>
                         <span className="archive-word-meta">
                           {word.difficulty}
                         </span>
-                      </div>
+                      </button>
                     ))}
                   </div>
                 )}

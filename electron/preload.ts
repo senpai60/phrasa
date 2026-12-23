@@ -45,6 +45,8 @@ contextBridge.exposeInMainWorld("WordsApi", {
     ipcRenderer.invoke("words:entryDailyWords", words),
   displayRandomWords: () => ipcRenderer.invoke("words:displayRandomWords"),
   getTodaysWords: () => ipcRenderer.invoke("words:getTodaysWords"),
+  getWordDataById: (wordId: string) =>
+    ipcRenderer.invoke("words:getWordDataById", wordId),
 });
 
 contextBridge.exposeInMainWorld("PreferencesApi", {

@@ -1,19 +1,12 @@
-import React from "react";
+import React, { useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeftIcon, SendIcon, VolumeIcon } from "../../shared/Icons";
-
-const SAMPLE_WORD = {
-  word: "Pragmatic",
-  difficulty: "hard",
-  meaning:
-    "Dealing with things sensibly and realistically, based on practical considerations rather than abstract theory.",
-  example: "We need a pragmatic solution instead of an idealistic one.",
-  category: ["personality", "professional"],
-};
+import { useWordDetailContext } from "../../context/WordDetailContext";
 
 const SAMPLE_MESSAGES = [
   {
     role: "assistant",
-    text: "Try using “pragmatic” in a sentence about work or daily life. I’ll give quick feedback.",
+    text: "Try using this word in a sentence about work or daily life. I’ll give quick feedback.",
   },
   {
     role: "user",
@@ -21,17 +14,51 @@ const SAMPLE_MESSAGES = [
   },
   {
     role: "assistant",
-    text: "Natural and crisp. You paired it with “approach,” which is one of the most common real-world collocations.",
+    text: "Natural and crisp. Keep practicing in real conversations to make it stick.",
   },
 ];
 
 const QUICK_PROMPTS = ["More examples", "Check my sentence", "Synonyms"];
 
 export const WordDetailView: React.FC = () => {
+  const { wordId } = useParams<{ wordId: string }>();
+  const navigate = useNavigate();
+  const { wordDetails, getWordDetails } = useWordDetailContext();
+
+  useEffect(() => {
+    if (wordId) {
+      getWordDetails(wordId);
+    }
+  }, [wordId, getWordDetails]);
+
+  if (!wordDetails || wordDetails.id !== wordId) {
+    return (
+      <section className="detail-page">
+        <div className="detail-topbar">
+          <button
+            type="button"
+            className="btn-ghost detail-back"
+            onClick={() => navigate(-1)}
+          >
+            <ArrowLeftIcon size={14} />
+            Back to words
+          </button>
+        </div>
+        <div className="detail-card">
+          <p className="detail-meaning">Loading word details…</p>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="detail-page">
       <div className="detail-topbar">
-        <button type="button" className="btn-ghost detail-back">
+        <button
+          type="button"
+          className="btn-ghost detail-back"
+          onClick={() => navigate(-1)}
+        >
           <ArrowLeftIcon size={14} />
           Back to words
         </button>
@@ -41,9 +68,9 @@ export const WordDetailView: React.FC = () => {
         {/* Left: Word Details */}
         <article className="detail-card">
           <div className="detail-meta-row">
-            <span className="word-pos-tag">{SAMPLE_WORD.difficulty}</span>
+            <span className="word-pos-tag">{wordDetails.difficulty}</span>
             <div className="detail-categories">
-              {SAMPLE_WORD.category.map((tag) => (
+              {wordDetails.category.map((tag) => (
                 <span key={tag} className="category-pill">
                   {tag}
                 </span>
@@ -52,7 +79,7 @@ export const WordDetailView: React.FC = () => {
           </div>
 
           <div className="detail-word-row">
-            <h1 className="detail-word">{SAMPLE_WORD.word}</h1>
+            <h1 className="detail-word">{wordDetails.word}</h1>
             <button type="button" className="icon-btn" title="Pronounce">
               <VolumeIcon size={16} />
             </button>
@@ -60,13 +87,13 @@ export const WordDetailView: React.FC = () => {
 
           <div className="detail-section">
             <span className="detail-label">Meaning</span>
-            <p className="detail-meaning">{SAMPLE_WORD.meaning}</p>
+            <p className="detail-meaning">{wordDetails.meaning}</p>
           </div>
 
           <div className="detail-section">
             <span className="detail-label">Example</span>
             <blockquote className="detail-example">
-              “{SAMPLE_WORD.example}”
+              “{wordDetails.example}”
             </blockquote>
           </div>
 
@@ -89,7 +116,7 @@ export const WordDetailView: React.FC = () => {
             <div>
               <h2 className="chat-title">Conversation</h2>
               <p className="chat-subtitle">
-                Practice “{SAMPLE_WORD.word}” in context
+                Practice “{wordDetails.word}” in context
               </p>
             </div>
             <span className="chat-badge">Gemini</span>
@@ -122,7 +149,7 @@ export const WordDetailView: React.FC = () => {
               <input
                 type="text"
                 className="chat-input"
-                placeholder={`Write a sentence with “${SAMPLE_WORD.word}”…`}
+                placeholder={`Write a sentence with “${wordDetails.word}”…`}
               />
               <button
                 type="button"

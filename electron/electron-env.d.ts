@@ -43,6 +43,7 @@ interface WordsApi {
   entryDailyWords: (words: string[]) => Promise<SavedDailyResult>;
   displayRandomWords: () => Promise<DisplayRandomWordsResult>;
   getTodaysWords: () => Promise<TodaysWordsResult>;
+  getWordDataById: (wordId: string) => Promise<Word | null>;
 }
 
 interface PreferencesData {

@@ -1,4 +1,5 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import {
   CheckIcon,
   ExpandIcon,
@@ -13,6 +14,7 @@ type WordCardProps = {
 
 export const WordCard: React.FC<WordCardProps> = ({ wordItem }) => {
   const { selectedWords, selectWordInBatch } = useDailyFive();
+  const navigate = useNavigate();
 
   const selected = selectedWords.some((w) => w.id === wordItem.id);
 
@@ -38,7 +40,15 @@ export const WordCard: React.FC<WordCardProps> = ({ wordItem }) => {
           <button type="button" className="mini-icon-btn" title="Pronounce">
             <VolumeIcon size={13} />
           </button>
-          <button type="button" className="mini-icon-btn" title="Details">
+          <button
+            type="button"
+            className="mini-icon-btn"
+            title="Details"
+            onClick={(e) => {
+              e.stopPropagation();
+              navigate(`/word/${wordItem.id}`);
+            }}
+          >
             <ExpandIcon size={12} />
           </button>
         </div>

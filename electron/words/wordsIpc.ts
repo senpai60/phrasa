@@ -9,4 +9,7 @@ export function registerWordIPC() {
     WordService.displayRandomWords(),
   );
   ipcMain.handle("words:getTodaysWords", () => WordService.getTodaysWords());
+  ipcMain.handle("words:getWordDataById", (_e, wordId: string) =>
+    WordService.getWordDataById(wordId),
+  );
 }

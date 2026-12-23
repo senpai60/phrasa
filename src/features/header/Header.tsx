@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   FlameIcon,
   MoonIcon,
@@ -12,16 +13,14 @@ import {
 import { PreferencesModal } from "../preferences/PreferencesModal";
 
 type HeaderProps = {
-  activeTab: "today" | "archive" | "detail";
-  onTabChange: (tab: "today" | "archive" | "detail") => void;
   archiveCount: number;
 };
 
-export const Header: React.FC<HeaderProps> = ({
-  activeTab,
-  onTabChange,
-  archiveCount,
-}) => {
+export const Header: React.FC<HeaderProps> = ({ archiveCount }) => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const isArchive = location.pathname.startsWith("/archive");
+  const isToday = location.pathname === "/";
   const [appearance, setAppearance] = useState<"paper" | "ink">("paper");
   const [poolSize, setPoolSize] = useState<8 | 12 | 16>(8);
   const [hasApiKey, setHasApiKey] = useState(false);
@@ -71,27 +70,20 @@ export const Header: React.FC<HeaderProps> = ({
         <nav className="nav-tabs no-drag">
           <button
             type="button"
-            className={`nav-tab${activeTab === "today" ? " is-active" : ""}`}
-            onClick={() => onTabChange("today")}
+            className={`nav-tab${isToday ? " is-active" : ""}`}
+            onClick={() => navigate("/")}
           >
             Today
           </button>
           <button
             type="button"
-            className={`nav-tab${activeTab === "archive" ? " is-active" : ""}`}
-            onClick={() => onTabChange("archive")}
+            className={`nav-tab${isArchive ? " is-active" : ""}`}
+            onClick={() => navigate("/archive")}
           >
             Archive
             {archiveCount > 0 && (
               <span className="nav-tab-badge">{archiveCount}</span>
             )}
-          </button>
-          <button
-            type="button"
-            className={`nav-tab${activeTab === "detail" ? " is-active" : ""}`}
-            onClick={() => onTabChange("detail")}
-          >
-            Detail
           </button>
         </nav>
 
