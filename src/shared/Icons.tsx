@@ -134,3 +134,30 @@ export const WinCloseIcon: React.FC<IconProps> = ({ size = 13 }) => (
     <path d="M18 6 6 18M6 6l12 12" />
   </svg>
 );
+
+export const PlayIcon: React.FC<IconProps> = ({ size = 14 }) => (
+  <svg {...svgProps(size)} fill="currentColor" stroke="none">
+    <path d="M6.5 4.5v15l12-7.5-12-7.5Z" />
+  </svg>
+);
+
+export const PauseIcon: React.FC<IconProps> = ({ size = 14 }) => (
+  <svg {...svgProps(size)} fill="currentColor" stroke="none">
+    <rect x="6" y="4.5" width="4" height="15" rx="1" />
+    <rect x="14" y="4.5" width="4" height="15" rx="1" />
+  </svg>
+);
+
+export const RotateCcwIcon: React.FC<IconProps> = ({ size = 13 }) => (
+  <svg {...svgProps(size)}>
+    <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+    <path d="M3 3v5h5" />
+  </svg>
+);
+
+export const VolumeOffIcon: React.FC<IconProps> = ({ size = 13 }) => (
+  <svg {...svgProps(size)}>
+    <path d="M11 5 6 9H2v6h4l5 4V5Z" />
+    <path d="m22 9-6 6M16 9l6 6" />
+  </svg>
+);

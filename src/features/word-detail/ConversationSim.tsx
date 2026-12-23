@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { PlusIcon } from "../../shared/Icons";
+import { PlayIcon, PlusIcon } from "../../shared/Icons";
 import { SituationPicker } from "./SituationPicker";
 import { ConversationMessages } from "./ConversationMessages";
+import { SimulatorArena } from "../simulator/SimulatorArena";
 
 type ConversationSimProps = {
   wordDetails: Word;
@@ -19,6 +20,7 @@ export const ConversationSim: React.FC<ConversationSimProps> = ({
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState("");
+  const [arenaOpen, setArenaOpen] = useState(false);
 
   const loadSituations = async () => {
     const list = await window.ConversationApi?.getRandomSituations(6);
@@ -91,6 +93,16 @@ export const ConversationSim: React.FC<ConversationSimProps> = ({
         </div>
 
         <div className="chat-header-actions">
+          {!showPicker && activeConversation && (
+            <button
+              type="button"
+              className="conv-play-btn"
+              onClick={() => setArenaOpen(true)}
+            >
+              <PlayIcon size={11} />
+              Play Arena
+            </button>
+          )}
           {conversations.length > 0 && (
             <button
               type="button"
@@ -149,6 +161,14 @@ export const ConversationSim: React.FC<ConversationSimProps> = ({
         />
       ) : (
         <ConversationMessages conversation={activeConversation} />
+      )}
+
+      {arenaOpen && activeConversation && (
+        <SimulatorArena
+          word={wordDetails.word}
+          conversation={activeConversation}
+          onClose={() => setArenaOpen(false)}
+        />
       )}
     </aside>
   );
