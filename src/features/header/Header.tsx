@@ -12,8 +12,8 @@ import {
 import { PreferencesModal } from "../preferences/PreferencesModal";
 
 type HeaderProps = {
-  activeTab: "today" | "archive";
-  onTabChange: (tab: "today" | "archive") => void;
+  activeTab: "today" | "archive" | "detail";
+  onTabChange: (tab: "today" | "archive" | "detail") => void;
   archiveCount: number;
 };
 
@@ -85,6 +85,13 @@ export const Header: React.FC<HeaderProps> = ({
             {archiveCount > 0 && (
               <span className="nav-tab-badge">{archiveCount}</span>
             )}
+          </button>
+          <button
+            type="button"
+            className={`nav-tab${activeTab === "detail" ? " is-active" : ""}`}
+            onClick={() => onTabChange("detail")}
+          >
+            Detail
           </button>
         </nav>
 

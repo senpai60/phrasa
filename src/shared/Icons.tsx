@@ -60,6 +60,19 @@ export const ArrowRightIcon: React.FC<IconProps> = ({ size = 14 }) => (
   </svg>
 );
 
+export const ArrowLeftIcon: React.FC<IconProps> = ({ size = 14 }) => (
+  <svg {...svgProps(size)}>
+    <path d="M19 12H5M11 18l-6-6 6-6" />
+  </svg>
+);
+
+export const SendIcon: React.FC<IconProps> = ({ size = 14 }) => (
+  <svg {...svgProps(size)}>
+    <path d="m22 2-7 20-4-9-9-4Z" />
+    <path d="M22 2 11 13" />
+  </svg>
+);
+
 export const MoonIcon: React.FC<IconProps> = ({ size = 15 }) => (
   <svg {...svgProps(size)}>
     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />

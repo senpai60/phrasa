@@ -1,192 +1,258 @@
-import { app as u, ipcMain as a, safeStorage as P, BrowserWindow as R } from "electron";
-import { fileURLToPath as k } from "node:url";
-import s from "node:path";
-import p from "node:fs";
-const m = {
+import { app, ipcMain, safeStorage, BrowserWindow } from "electron";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import fs from "node:fs";
+const defaultDB = {
   words: [],
   conversations: [],
   dailyWordEntry: [],
   preferences: { appearance: "paper", dailyRandomPoolSize: 8, geminiApiKey: null }
 };
-function D() {
-  const e = u.getPath("userData");
-  return p.mkdirSync(e, { recursive: !0 }), s.join(e, "phrasaDB.json");
+function getDbPath() {
+  const dir = app.getPath("userData");
+  fs.mkdirSync(dir, { recursive: true });
+  return path.join(dir, "phrasaDB.json");
 }
-function d() {
-  const e = D();
-  if (!p.existsSync(e))
-    return p.writeFileSync(e, JSON.stringify(m, null, 2), "utf-8"), m;
-  const o = p.readFileSync(e, "utf-8"), r = JSON.parse(o);
+function readDB() {
+  const dbPath = getDbPath();
+  if (!fs.existsSync(dbPath)) {
+    fs.writeFileSync(dbPath, JSON.stringify(defaultDB, null, 2), "utf-8");
+    return defaultDB;
+  }
+  const raw = fs.readFileSync(dbPath, "utf-8");
+  const parsed = JSON.parse(raw);
   return {
-    ...m,
-    ...r,
-    preferences: { ...m.preferences, ...r.preferences }
+    ...defaultDB,
+    ...parsed,
+    preferences: { ...defaultDB.preferences, ...parsed.preferences }
   };
 }
-function y(e) {
-  const o = D();
-  p.writeFileSync(o, JSON.stringify(e, null, 2), "utf-8");
+function writeDB(data) {
+  const dbPath = getDbPath();
+  fs.writeFileSync(dbPath, JSON.stringify(data, null, 2), "utf-8");
 }
-function W() {
+function getTodayDate() {
   return (/* @__PURE__ */ new Date()).toLocaleDateString("en-CA");
 }
-function x(e) {
-  const o = Array.from(
-    new Set(e.map((l) => l.trim()).filter(Boolean))
+function entryDailyWords(words) {
+  const uniqueWords = Array.from(
+    new Set(words.map((word) => word.trim()).filter(Boolean))
   );
-  if (o.length !== 5)
+  if (uniqueWords.length !== 5)
     return {
-      ok: !1,
-      reason: "no valid words provided the expected word count should be 5"
+      ok: false,
+      reason: `no valid words provided the expected word count should be 5`
     };
-  const r = d(), t = W();
-  if (r.dailyWordEntry.find((l) => l.date === t))
+  const db = readDB();
+  const today = getTodayDate();
+  const existing = db.dailyWordEntry.find((entry) => entry.date === today);
+  if (existing) {
     return {
-      ok: !1,
+      ok: false,
       reason: "Today's 5 words are already locked."
     };
-  const c = { date: t, wordIDS: o };
-  return r.dailyWordEntry.push(c), y(r), { ok: !0, entry: c };
-}
-function b() {
-  const e = d();
-  return { ok: !0, words: _(
-    e.words,
-    e.dailyWordEntry,
-    e.preferences.dailyRandomPoolSize
-  ) };
-}
-function _(e, o, r) {
-  const t = new Set(o.flatMap((w) => w.wordIDS)), i = /* @__PURE__ */ new Set(), c = [], l = e.length;
-  if (l === 0 || r <= 0) return c;
-  const E = r * 10;
-  let S = 0;
-  for (; c.length < r && S < E; ) {
-    S++;
-    const w = Math.floor(Math.random() * l), f = e[w];
-    !t.has(f.id) && !i.has(f.id) && (i.add(f.id), c.push(f));
   }
-  return c;
+  const newEntry = { date: today, wordIDS: uniqueWords };
+  db.dailyWordEntry.push(newEntry);
+  writeDB(db);
+  return { ok: true, entry: newEntry };
 }
-function I() {
-  const e = d(), o = W(), r = e.dailyWordEntry.find((t) => t.date === o);
-  return r ? { ok: !0, locked: !0, words: e.words.filter((i) => r.wordIDS.includes(i.id)) } : { ok: !0, locked: !1, words: b().words };
+function displayRandomWords() {
+  const db = readDB();
+  const uniqueWords = getUniqueRandomWords(
+    db.words,
+    db.dailyWordEntry,
+    db.preferences.dailyRandomPoolSize
+  );
+  return { ok: true, words: uniqueWords };
 }
-const h = {
-  entryDailyWords: x,
-  displayRandomWords: b,
-  getTodaysWords: I
+function getUniqueRandomWords(bigWords, savedWords, count) {
+  const savedSet = new Set(savedWords.flatMap((e) => e.wordIDS));
+  const pickedSet = /* @__PURE__ */ new Set();
+  const result = [];
+  const n = bigWords.length;
+  if (n === 0 || count <= 0) return result;
+  const maxAttempts = count * 10;
+  let attempts = 0;
+  while (result.length < count && attempts < maxAttempts) {
+    attempts++;
+    const randomIndex = Math.floor(Math.random() * n);
+    const word = bigWords[randomIndex];
+    if (!savedSet.has(word.id) && !pickedSet.has(word.id)) {
+      pickedSet.add(word.id);
+      result.push(word);
+    }
+  }
+  return result;
+}
+function getTodaysWords() {
+  const db = readDB();
+  const today = getTodayDate();
+  const entry = db.dailyWordEntry.find((e) => e.date === today);
+  if (entry) {
+    const words = db.words.filter((w) => entry.wordIDS.includes(w.id));
+    return { ok: true, locked: true, words };
+  }
+  return { ok: true, locked: false, words: displayRandomWords().words };
+}
+const WordService = {
+  entryDailyWords,
+  displayRandomWords,
+  getTodaysWords
 };
-function T() {
-  a.handle(
+function registerWordIPC() {
+  ipcMain.handle(
     "words:entryDailyWords",
-    (e, o) => h.entryDailyWords(o)
-  ), a.handle(
+    (_e, words) => WordService.entryDailyWords(words)
+  );
+  ipcMain.handle(
     "words:displayRandomWords",
-    () => h.displayRandomWords()
-  ), a.handle("words:getTodaysWords", () => h.getTodaysWords());
+    () => WordService.displayRandomWords()
+  );
+  ipcMain.handle("words:getTodaysWords", () => WordService.getTodaysWords());
 }
-function C() {
-  const e = d();
+function getPreferences() {
+  const db = readDB();
   return {
-    ok: !0,
+    ok: true,
     preferences: {
-      appearance: e.preferences.appearance,
-      dailyRandomPoolSize: e.preferences.dailyRandomPoolSize,
-      hasGeminiApiKey: !!e.preferences.geminiApiKey
+      appearance: db.preferences.appearance,
+      dailyRandomPoolSize: db.preferences.dailyRandomPoolSize,
+      hasGeminiApiKey: Boolean(db.preferences.geminiApiKey)
     }
   };
 }
-function O(e) {
-  const o = e.trim();
-  if (!o)
-    return { ok: !1, reason: "API key cannot be empty." };
-  if (!P.isEncryptionAvailable())
+function setOrUpdateApiKey(key) {
+  const trimmedKey = key.trim();
+  if (!trimmedKey) {
+    return { ok: false, reason: "API key cannot be empty." };
+  }
+  if (!safeStorage.isEncryptionAvailable()) {
     return {
-      ok: !1,
+      ok: false,
       reason: "Secure storage encryption is not available on this system."
     };
-  const r = d(), t = P.encryptString(o).toString("base64"), i = !!r.preferences.geminiApiKey;
-  return r.preferences.geminiApiKey = t, y(r), { ok: !0, updated: i };
+  }
+  const db = readDB();
+  const encrypted = safeStorage.encryptString(trimmedKey).toString("base64");
+  const isUpdate = Boolean(db.preferences.geminiApiKey);
+  db.preferences.geminiApiKey = encrypted;
+  writeDB(db);
+  return { ok: true, updated: isUpdate };
 }
-function B(e) {
-  const o = d();
-  return o.preferences.appearance = e, y(o), { ok: !0 };
+function updateAppearance(mode) {
+  const db = readDB();
+  db.preferences.appearance = mode;
+  writeDB(db);
+  return { ok: true };
 }
-function M(e) {
-  const o = d();
-  return o.preferences.dailyRandomPoolSize = e, y(o), { ok: !0 };
+function updateDailyRandomPoolSize(count) {
+  const db = readDB();
+  db.preferences.dailyRandomPoolSize = count;
+  writeDB(db);
+  return { ok: true };
 }
-function j() {
-  a.handle("preferences:get", () => C()), a.handle(
+function registerPreferencesIPC() {
+  ipcMain.handle("preferences:get", () => getPreferences());
+  ipcMain.handle(
     "preferences:setOrUpdateApiKey",
-    (e, o) => O(o)
-  ), a.handle(
+    (_e, key) => setOrUpdateApiKey(key)
+  );
+  ipcMain.handle(
     "preferences:updateAppearance",
-    (e, o) => B(o)
-  ), a.handle(
+    (_e, mode) => updateAppearance(mode)
+  );
+  ipcMain.handle(
     "preferences:updateDailyRandomPoolSize",
-    (e, o) => M(o)
+    (_e, count) => updateDailyRandomPoolSize(count)
   );
 }
-function U() {
-  const e = d(), o = new Map(e.words.map((t) => [t.id, t]));
-  return { ok: !0, days: e.dailyWordEntry.map((t) => ({
-    date: t.date,
-    words: (t.wordIDS ?? []).map((i) => o.get(i)).filter((i) => !!i)
-  })).sort((t, i) => i.date.localeCompare(t.date)) };
+function getArchive() {
+  const db = readDB();
+  const wordMap = new Map(db.words.map((w) => [w.id, w]));
+  const days = db.dailyWordEntry.map((entry) => ({
+    date: entry.date,
+    words: (entry.wordIDS ?? []).map((id) => wordMap.get(id)).filter((w) => Boolean(w))
+  })).sort((a, b) => b.date.localeCompare(a.date));
+  return { ok: true, days };
 }
-function K() {
-  a.handle("archive:get", () => U());
+function registerArchiveIPC() {
+  ipcMain.handle("archive:get", () => getArchive());
 }
-const A = s.dirname(k(import.meta.url));
-process.env.APP_ROOT = s.join(A, "..");
-const g = process.env.VITE_DEV_SERVER_URL, F = s.join(process.env.APP_ROOT, "dist-electron"), v = s.join(process.env.APP_ROOT, "dist");
-process.env.VITE_PUBLIC = g ? s.join(process.env.APP_ROOT, "public") : v;
-let n;
-function z() {
-  n = new R({
+const __dirname$1 = path.dirname(fileURLToPath(import.meta.url));
+process.env.APP_ROOT = path.join(__dirname$1, "..");
+const VITE_DEV_SERVER_URL = process.env["VITE_DEV_SERVER_URL"];
+const MAIN_DIST = path.join(process.env.APP_ROOT, "dist-electron");
+const RENDERER_DIST = path.join(process.env.APP_ROOT, "dist");
+process.env.VITE_PUBLIC = VITE_DEV_SERVER_URL ? path.join(process.env.APP_ROOT, "public") : RENDERER_DIST;
+let win;
+function createWindow() {
+  win = new BrowserWindow({
     title: "Pharasa",
     width: 1200,
     height: 800,
     minWidth: 820,
     minHeight: 560,
-    frame: !1,
+    frame: false,
     backgroundColor: "#f6f4ef",
-    autoHideMenuBar: !0,
-    icon: s.join(process.env.VITE_PUBLIC, "electron-vite.svg"),
+    autoHideMenuBar: true,
+    icon: path.join(process.env.VITE_PUBLIC, "electron-vite.svg"),
     webPreferences: {
-      preload: s.join(A, "preload.mjs")
+      preload: path.join(__dirname$1, "preload.mjs")
     }
-  }), n.webContents.on("did-finish-load", () => {
-    n == null || n.webContents.send("main-process-message", (/* @__PURE__ */ new Date()).toLocaleString()), n == null || n.webContents.send("window:maximized", n.isMaximized());
-  }), n.on("maximize", () => {
-    n == null || n.webContents.send("window:maximized", !0);
-  }), n.on("unmaximize", () => {
-    n == null || n.webContents.send("window:maximized", !1);
-  }), g ? n.loadURL(g) : n.loadFile(s.join(v, "index.html"));
+  });
+  win.webContents.on("did-finish-load", () => {
+    win == null ? void 0 : win.webContents.send("main-process-message", (/* @__PURE__ */ new Date()).toLocaleString());
+    win == null ? void 0 : win.webContents.send("window:maximized", win.isMaximized());
+  });
+  win.on("maximize", () => {
+    win == null ? void 0 : win.webContents.send("window:maximized", true);
+  });
+  win.on("unmaximize", () => {
+    win == null ? void 0 : win.webContents.send("window:maximized", false);
+  });
+  if (VITE_DEV_SERVER_URL) {
+    win.loadURL(VITE_DEV_SERVER_URL);
+  } else {
+    win.loadFile(path.join(RENDERER_DIST, "index.html"));
+  }
 }
-a.on("window:minimize", () => {
-  n == null || n.minimize();
+ipcMain.on("window:minimize", () => {
+  win == null ? void 0 : win.minimize();
 });
-a.on("window:toggle-maximize", () => {
-  n && (n.isMaximized() ? n.unmaximize() : n.maximize());
+ipcMain.on("window:toggle-maximize", () => {
+  if (!win) return;
+  if (win.isMaximized()) {
+    win.unmaximize();
+  } else {
+    win.maximize();
+  }
 });
-a.on("window:close", () => {
-  n == null || n.close();
+ipcMain.on("window:close", () => {
+  win == null ? void 0 : win.close();
 });
-a.handle("window:is-maximized", () => (n == null ? void 0 : n.isMaximized()) ?? !1);
-u.on("window-all-closed", () => {
-  process.platform !== "darwin" && (u.quit(), n = null);
+ipcMain.handle("window:is-maximized", () => {
+  return (win == null ? void 0 : win.isMaximized()) ?? false;
 });
-u.on("activate", () => {
-  R.getAllWindows().length === 0 && z();
+app.on("window-all-closed", () => {
+  if (process.platform !== "darwin") {
+    app.quit();
+    win = null;
+  }
 });
-u.whenReady().then(() => {
-  T(), j(), K(), z();
+app.on("activate", () => {
+  if (BrowserWindow.getAllWindows().length === 0) {
+    createWindow();
+  }
+});
+app.whenReady().then(() => {
+  registerWordIPC();
+  registerPreferencesIPC();
+  registerArchiveIPC();
+  createWindow();
 });
 export {
-  F as MAIN_DIST,
-  v as RENDERER_DIST,
-  g as VITE_DEV_SERVER_URL
+  MAIN_DIST,
+  RENDERER_DIST,
+  VITE_DEV_SERVER_URL
 };

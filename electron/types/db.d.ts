@@ -11,6 +11,21 @@ interface DailyWordEntry {
   date: string;
   wordIDS: string[]; // will store wordId
 }
+interface Sentence {
+  red: string;
+  green: string;
+}
+
+interface Conversation {
+  situation: string;
+  conversationId: string;
+  sentences: Sentence[];
+}
+
+interface ConversationData {
+  wordId: string;
+  conversations: Conversation[];
+}
 
 interface Preferences {
   appearance: "paper" | "ink";

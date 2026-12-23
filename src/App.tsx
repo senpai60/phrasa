@@ -5,12 +5,13 @@ import { TodaysWords } from "./features/daily-five/TodaysWords";
 import { WordPool } from "./features/words/WordPool";
 import { TrackCalendar } from "./features/calendar/TrackCalendar";
 import { ArchiveView } from "./features/archive/ArchiveView";
+import { WordDetailView } from "./features/word-detail/WordDetailView";
 import { DailyFiveProvider } from "./context/DailyFiveContext";
 import { useDailyFive } from "./hooks/useDailyFive";
 
 function AppContent() {
   const { locked, randomWords } = useDailyFive();
-  const [activeTab, setActiveTab] = useState<"today" | "archive">("today");
+  const [activeTab, setActiveTab] = useState<"today" | "archive" | "detail">("today");
   const [archiveCount, setArchiveCount] = useState(0);
 
   useEffect(() => {
@@ -32,6 +33,8 @@ function AppContent() {
       <main className="app-main">
         {activeTab === "archive" ? (
           <ArchiveView onCountChange={setArchiveCount} />
+        ) : activeTab === "detail" ? (
+          <WordDetailView />
         ) : (
           <div className="home-layout">
             <div className="home-primary">
