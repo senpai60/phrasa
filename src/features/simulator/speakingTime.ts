@@ -12,26 +12,26 @@ export type SpeedConfig = {
 export const SPEED_PRESETS: Record<SpeedMode, SpeedConfig> = {
   chill: {
     label: "Chill",
-    desc: "Relaxed pace · 0.85x voice",
+    desc: "Clear pace · 1.0x voice",
     wordsPerSec: 1.4,
     baseBufferSec: 3,
-    voiceRate: 0.85,
+    voiceRate: 1.0,
     pointsPerHit: 100,
   },
   flow: {
     label: "Flow",
-    desc: "Natural pace · 0.95x voice",
+    desc: "Natural pace · 1.08x voice",
     wordsPerSec: 2.0,
     baseBufferSec: 2,
-    voiceRate: 0.95,
+    voiceRate: 1.08,
     pointsPerHit: 150,
   },
   turbo: {
     label: "Turbo",
-    desc: "Fast drill · 1.12x voice",
+    desc: "Fast drill · 1.18x voice",
     wordsPerSec: 2.7,
     baseBufferSec: 1.2,
-    voiceRate: 1.12,
+    voiceRate: 1.18,
     pointsPerHit: 220,
   },
 };

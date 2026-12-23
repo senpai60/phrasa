@@ -997,6 +997,72 @@ button:disabled {
   margin-top: 4px;
 }
 
+.pref-voice-block {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pref-voice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pref-preview-btn {
+  height: 30px;
+  padding: 0 11px;
+  font-size: 12px;
+}
+
+.pref-voice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pref-voice-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 9px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  text-align: center;
+  transition: all 150ms var(--ease-out);
+}
+
+.pref-voice-chip strong {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.pref-voice-chip span {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--ink-muted);
+}
+
+.pref-voice-chip:hover {
+  border-color: var(--border-strong);
+}
+
+.pref-voice-chip.is-active {
+  border-color: var(--sage);
+  background: var(--sage-soft);
+}
+
+.pref-voice-chip.is-active strong,
+.pref-voice-chip.is-active span {
+  color: var(--sage);
+}
+
 /* Archive View */
 .archive-page {
   max-width: 860px;

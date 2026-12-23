@@ -14,7 +14,13 @@ export default defineConfig({
         vite: {
           build: {
             rollupOptions: {
-              external: ['@google/genai', 'ws', 'bufferutil', 'utf-8-validate'],
+              external: [
+                '@google/genai',
+                'msedge-tts',
+                'ws',
+                'bufferutil',
+                'utf-8-validate',
+              ],
             },
           },
         },

@@ -1,6 +1,19 @@
 import { readDB, writeDB } from "../db/jsonDB";
 import { safeStorage } from "electron";
 
+const ALLOWED_VOICES: TtsVoice[] = [
+  "en-IN-NeerjaExpressiveNeural",
+  "en-US-GuyNeural",
+  "en-GB-RyanNeural",
+];
+
+function normalizeVoice(voice: string | undefined): TtsVoice {
+  if (voice && ALLOWED_VOICES.includes(voice as TtsVoice)) {
+    return voice as TtsVoice;
+  }
+  return "en-IN-NeerjaExpressiveNeural";
+}
+
 export function getPreferences() {
   const db = readDB();
   return {
@@ -9,6 +22,7 @@ export function getPreferences() {
       appearance: db.preferences.appearance,
       dailyRandomPoolSize: db.preferences.dailyRandomPoolSize,
       hasGeminiApiKey: Boolean(db.preferences.geminiApiKey),
+      ttsVoice: normalizeVoice(db.preferences.ttsVoice),
     },
   };
 }
@@ -48,4 +62,14 @@ export function updateDailyRandomPoolSize(count: 8 | 12 | 16) {
   db.preferences.dailyRandomPoolSize = count;
   writeDB(db);
   return { ok: true as const };
+}
+
+export function updateTtsVoice(voice: TtsVoice) {
+  if (!ALLOWED_VOICES.includes(voice)) {
+    return { ok: false as const, reason: "Unsupported voice." };
+  }
+  const db = readDB();
+  db.preferences.ttsVoice = voice;
+  writeDB(db);
+  return { ok: true as const, voice };
 }

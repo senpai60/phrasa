@@ -1,14 +1,17 @@
-import React, { useEffect, useState } from "react";
-import { CloseIcon } from "../../shared/Icons";
+import React, { useEffect, useRef, useState } from "react";
+import { CloseIcon, VolumeIcon } from "../../shared/Icons";
+import { NEURAL_VOICES } from "../../shared/voices";
 
 type PreferencesModalProps = {
   open: boolean;
   appearance: "paper" | "ink";
   poolSize: 8 | 12 | 16;
+  ttsVoice: TtsVoice;
   hasApiKey: boolean;
   onClose: () => void;
   onAppearanceChange: (mode: "paper" | "ink") => void;
   onPoolSizeChange: (count: 8 | 12 | 16) => void;
+  onTtsVoiceChange: (voice: TtsVoice) => void;
   onApiKeySaved: () => void;
 };
 
@@ -16,19 +19,26 @@ export const PreferencesModal: React.FC<PreferencesModalProps> = ({
   open,
   appearance,
   poolSize,
+  ttsVoice,
   hasApiKey,
   onClose,
   onAppearanceChange,
   onPoolSizeChange,
+  onTtsVoiceChange,
   onApiKeySaved,
 }) => {
   const [apiKey, setApiKey] = useState("");
   const [status, setStatus] = useState("");
+  const [previewing, setPreviewing] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     if (!open) {
       setApiKey("");
       setStatus("");
+      setPreviewing(false);
+      audioRef.current?.pause();
+      audioRef.current = null;
     }
   }, [open]);
 
@@ -45,6 +55,34 @@ export const PreferencesModal: React.FC<PreferencesModalProps> = ({
     setApiKey("");
     setStatus(res.updated ? "API key updated." : "API key saved.");
     onApiKeySaved();
+  };
+
+  const handlePreviewVoice = async () => {
+    setPreviewing(true);
+    setStatus("");
+    audioRef.current?.pause();
+
+    const sample =
+      ttsVoice === "en-IN-NeerjaExpressiveNeural"
+        ? "Hey! I'm Neerja. Ready to practice your daily five words?"
+        : ttsVoice === "en-GB-RyanNeural"
+        ? "Hey! I'm Ryan. Ready to practice your daily five words?"
+        : "Hey! I'm Guy. Ready to practice your daily five words?";
+
+    const res = await window.TtsApi?.synthesize(sample, {
+      voice: ttsVoice,
+      rate: 1.08,
+    });
+    setPreviewing(false);
+
+    if (!res || !res.ok) {
+      setStatus(res?.reason || "Could not preview voice.");
+      return;
+    }
+
+    const audio = new Audio(`data:${res.mimeType};base64,${res.audioBase64}`);
+    audioRef.current = audio;
+    audio.play().catch(() => {});
   };
 
   return (
@@ -99,6 +137,37 @@ export const PreferencesModal: React.FC<PreferencesModalProps> = ({
                 onClick={() => onPoolSizeChange(count)}
               >
                 {count}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="pref-voice-block">
+          <div className="pref-voice-head">
+            <div>
+              <p className="pref-title">AI Voice (Neural TTS)</p>
+              <p className="pref-desc">Used automatically in the Arena.</p>
+            </div>
+            <button
+              type="button"
+              className="btn-secondary pref-preview-btn"
+              disabled={previewing}
+              onClick={handlePreviewVoice}
+            >
+              <VolumeIcon size={12} />
+              {previewing ? "Loading…" : "Preview"}
+            </button>
+          </div>
+          <div className="pref-voice-grid">
+            {NEURAL_VOICES.map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                className={`pref-voice-chip${ttsVoice === v.id ? " is-active" : ""}`}
+                onClick={() => onTtsVoiceChange(v.id)}
+              >
+                <strong>{v.label}</strong>
+                <span>{v.region}</span>
               </button>
             ))}
           </div>

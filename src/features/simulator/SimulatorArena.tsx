@@ -17,6 +17,7 @@ import {
   getSpeakSeconds,
   playCue,
 } from "./speakingTime";
+import { DEFAULT_TTS_VOICE, NEURAL_VOICES } from "../../shared/voices";
 import "./simulator.css";
 
 type Phase = "idle" | "red" | "green" | "done";
@@ -84,35 +85,79 @@ export const SimulatorArena: React.FC<SimulatorArenaProps> = ({
   const [sfxEnabled, setSfxEnabled] = useState(true);
   const [blindListening, setBlindListening] = useState(false);
   const [autoAdvance, setAutoAdvance] = useState(true);
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
-  const [voiceUri, setVoiceUri] = useState("");
+  const [ttsVoice, setTtsVoice] = useState<TtsVoice>(DEFAULT_TTS_VOICE);
 
   const fallbackTimerRef = useRef<number | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const speakRequestIdRef = useRef(0);
   const burstIdRef = useRef(0);
+  // Pre-fetched MP3 audio data URLs keyed by `${index}:${voice}:${speed}` for instant 0ms playback
+  const audioCacheRef = useRef<Map<string, Promise<string | null>>>(new Map());
 
-  // Load English system voices
+  // Load saved Microsoft Neural TTS voice from Preferences
   useEffect(() => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    const loadVoices = () => {
-      const all = window.speechSynthesis.getVoices();
-      const english = all.filter((v) => v.lang.toLowerCase().startsWith("en"));
-      const list = english.length > 0 ? english : all;
-      setVoices(list);
-      if (list.length > 0 && !voiceUri) {
-        const preferred =
-          list.find((v) => v.name.includes("Natural") || v.name.includes("Google")) ??
-          list[0];
-        setVoiceUri(preferred.voiceURI);
+    window.PreferencesApi?.get().then((res) => {
+      if (res?.ok && res.preferences.ttsVoice) {
+        setTtsVoice(res.preferences.ttsVoice);
       }
-    };
-    loadVoices();
-    window.speechSynthesis.onvoiceschanged = loadVoices;
-    return () => {
-      window.speechSynthesis.onvoiceschanged = null;
-    };
-  }, [voiceUri]);
+    });
+  }, []);
+
+  const getCachedAudioUrl = useCallback(
+    (index: number, voice: TtsVoice, mode: SpeedMode): Promise<string | null> => {
+      const text = conversation.sentences[index]?.red;
+      if (!text || !window.TtsApi) return Promise.resolve(null);
+
+      const key = `${index}:${voice}:${mode}`;
+      const existing = audioCacheRef.current.get(key);
+      if (existing) return existing;
+
+      const promise = window.TtsApi.synthesize(text, {
+        voice,
+        rate: SPEED_PRESETS[mode].voiceRate,
+      })
+        .then((res) => {
+          if (!res?.ok) {
+            audioCacheRef.current.delete(key);
+            return null;
+          }
+          return `data:${res.mimeType};base64,${res.audioBase64}`;
+        })
+        .catch(() => {
+          audioCacheRef.current.delete(key);
+          return null;
+        });
+
+      audioCacheRef.current.set(key, promise);
+      return promise;
+    },
+    [conversation.sentences],
+  );
+
+  // Pre-fetch current + next round audio so Red Light starts instantly with zero gap
+  useEffect(() => {
+    if (muted) return;
+    if (phase === "idle") {
+      void getCachedAudioUrl(0, ttsVoice, speed);
+      void getCachedAudioUrl(1, ttsVoice, speed);
+    } else if (phase === "red" || phase === "green") {
+      if (currentIndex + 1 < total) {
+        void getCachedAudioUrl(currentIndex + 1, ttsVoice, speed);
+      }
+      if (currentIndex + 2 < total) {
+        void getCachedAudioUrl(currentIndex + 2, ttsVoice, speed);
+      }
+    }
+  }, [phase, currentIndex, total, ttsVoice, speed, muted, getCachedAudioUrl]);
 
   const stopSpeechAndTimers = useCallback(() => {
+    speakRequestIdRef.current += 1;
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.onended = null;
+      audioRef.current.onerror = null;
+      audioRef.current = null;
+    }
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
     }
@@ -157,45 +202,94 @@ export const SimulatorArena: React.FC<SimulatorArenaProps> = ({
   const speakRedLine = useCallback(
     (text: string, onFinished: () => void) => {
       stopSpeechAndTimers();
+      const requestId = speakRequestIdRef.current;
 
-      if (muted || typeof window === "undefined" || !("speechSynthesis" in window)) {
+      if (muted) {
         const readMs = Math.max(1800, getSpeakSeconds(text, speed, 0) * 650);
         fallbackTimerRef.current = window.setTimeout(onFinished, readMs);
         return;
       }
 
-      try {
-        const utterance = new SpeechSynthesisUtterance(text);
-        const chosen = voices.find((v) => v.voiceURI === voiceUri);
-        if (chosen) utterance.voice = chosen;
-        utterance.lang = chosen?.lang ?? "en-US";
-        utterance.rate = SPEED_PRESETS[speed].voiceRate;
+      const fallbackToBrowserSpeech = () => {
+        if (requestId !== speakRequestIdRef.current) return;
+        const synth =
+          typeof window !== "undefined" && "speechSynthesis" in window
+            ? window.speechSynthesis
+            : null;
+        if (!synth) {
+          fallbackTimerRef.current = window.setTimeout(onFinished, 2400);
+          return;
+        }
+        try {
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang =
+            ttsVoice === "en-IN-NeerjaExpressiveNeural"
+              ? "en-IN"
+              : ttsVoice === "en-GB-RyanNeural"
+              ? "en-GB"
+              : "en-US";
+          utterance.rate = SPEED_PRESETS[speed].voiceRate;
+          let done = false;
+          const finish = () => {
+            if (done || requestId !== speakRequestIdRef.current) return;
+            done = true;
+            if (fallbackTimerRef.current !== null) {
+              window.clearTimeout(fallbackTimerRef.current);
+              fallbackTimerRef.current = null;
+            }
+            onFinished();
+          };
+          utterance.onend = finish;
+          utterance.onerror = finish;
+          synth.speak(utterance);
+          fallbackTimerRef.current = window.setTimeout(
+            finish,
+            Math.max(5000, getSpeakSeconds(text, speed, 3) * 1400),
+          );
+        } catch {
+          fallbackTimerRef.current = window.setTimeout(onFinished, 2400);
+        }
+      };
 
-        let done = false;
-        const finish = () => {
-          if (done) return;
-          done = true;
-          if (fallbackTimerRef.current !== null) {
-            window.clearTimeout(fallbackTimerRef.current);
-            fallbackTimerRef.current = null;
-          }
-          onFinished();
-        };
-
-        utterance.onend = finish;
-        utterance.onerror = finish;
-        window.speechSynthesis.speak(utterance);
-
-        // Safety fallback so simulator never hangs if speech engine stalls
-        fallbackTimerRef.current = window.setTimeout(
-          finish,
-          Math.max(5000, getSpeakSeconds(text, speed, 3) * 1400),
-        );
-      } catch {
-        fallbackTimerRef.current = window.setTimeout(onFinished, 2400);
+      if (!window.TtsApi) {
+        fallbackToBrowserSpeech();
+        return;
       }
+
+      // Primary: pre-fetched Microsoft Azure Neural TTS (instant 0ms start when cached!)
+      getCachedAudioUrl(currentIndex, ttsVoice, speed)
+        .then((audioUrl) => {
+          if (requestId !== speakRequestIdRef.current) return;
+          if (!audioUrl) {
+            fallbackToBrowserSpeech();
+            return;
+          }
+          const audio = new Audio(audioUrl);
+          audioRef.current = audio;
+
+          let done = false;
+          const finish = () => {
+            if (done || requestId !== speakRequestIdRef.current) return;
+            done = true;
+            if (fallbackTimerRef.current !== null) {
+              window.clearTimeout(fallbackTimerRef.current);
+              fallbackTimerRef.current = null;
+            }
+            onFinished();
+          };
+
+          audio.onended = finish;
+          audio.onerror = fallbackToBrowserSpeech;
+          audio.play().catch(fallbackToBrowserSpeech);
+
+          fallbackTimerRef.current = window.setTimeout(
+            finish,
+            Math.max(7000, getSpeakSeconds(text, speed, 4) * 1800),
+          );
+        })
+        .catch(fallbackToBrowserSpeech);
     },
-    [muted, speed, voices, voiceUri, stopSpeechAndTimers],
+    [muted, speed, ttsVoice, currentIndex, getCachedAudioUrl, stopSpeechAndTimers],
   );
 
   // Trigger AI speech whenever we enter RED light (unpaused)
@@ -315,16 +409,21 @@ export const SimulatorArena: React.FC<SimulatorArenaProps> = ({
     setPhase("red");
   }, [phase, currentPair]);
 
-  const testVoice = () => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(
+  const handleSelectVoice = async (voice: TtsVoice) => {
+    setTtsVoice(voice);
+    await window.PreferencesApi?.updateTtsVoice(voice);
+  };
+
+  const testVoice = async () => {
+    stopSpeechAndTimers();
+    const res = await window.TtsApi?.synthesize(
       `Ready to practice ${word} in ${conversation.situation}.`,
+      { voice: ttsVoice, rate: SPEED_PRESETS[speed].voiceRate },
     );
-    const chosen = voices.find((v) => v.voiceURI === voiceUri);
-    if (chosen) u.voice = chosen;
-    u.rate = SPEED_PRESETS[speed].voiceRate;
-    window.speechSynthesis.speak(u);
+    if (!res?.ok) return;
+    const audio = new Audio(`data:${res.mimeType};base64,${res.audioBase64}`);
+    audioRef.current = audio;
+    audio.play().catch(() => {});
   };
 
   // Keyboard controls (Space / P / R / Escape)
@@ -493,8 +592,9 @@ export const SimulatorArena: React.FC<SimulatorArenaProps> = ({
             className={`arena-icon-btn${muted ? " is-active" : ""}`}
             title={muted ? "Unmute AI voice" : "Mute AI voice"}
             onClick={() => {
-              setMuted((m) => !m);
-              if (!muted) window.speechSynthesis?.cancel();
+              const nextMuted = !muted;
+              setMuted(nextMuted);
+              if (nextMuted) stopSpeechAndTimers();
             }}
           >
             {muted ? <VolumeOffIcon size={14} /> : <VolumeIcon size={14} />}
@@ -580,31 +680,29 @@ export const SimulatorArena: React.FC<SimulatorArenaProps> = ({
             </div>
           </div>
 
-          {voices.length > 0 && (
-            <div className="drawer-group">
-              <span className="drawer-label">AI Voice</span>
-              <select
-                className="drawer-select"
-                value={voiceUri}
-                onChange={(e) => setVoiceUri(e.target.value)}
-              >
-                {voices.map((v) => (
-                  <option key={v.voiceURI} value={v.voiceURI}>
-                    {v.name} ({v.lang})
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                className="arena-action-secondary"
-                style={{ height: 32, fontSize: 12, justifyContent: "center" }}
-                onClick={testVoice}
-              >
-                <VolumeIcon size={12} />
-                Test voice
-              </button>
-            </div>
-          )}
+          <div className="drawer-group">
+            <span className="drawer-label">Microsoft Neural Voice</span>
+            <select
+              className="drawer-select"
+              value={ttsVoice}
+              onChange={(e) => handleSelectVoice(e.target.value as TtsVoice)}
+            >
+              {NEURAL_VOICES.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.label} ({v.region})
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              className="arena-action-secondary"
+              style={{ height: 32, fontSize: 12, justifyContent: "center" }}
+              onClick={testVoice}
+            >
+              <VolumeIcon size={12} />
+              Test voice
+            </button>
+          </div>
 
           <label className="drawer-toggle-row">
             <span>Blind listening (blur AI text)</span>

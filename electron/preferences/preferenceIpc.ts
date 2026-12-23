@@ -4,6 +4,7 @@ import {
   setOrUpdateApiKey,
   updateAppearance,
   updateDailyRandomPoolSize,
+  updateTtsVoice,
 } from "./preferencesService";
 
 export function registerPreferencesIPC() {
@@ -18,5 +19,8 @@ export function registerPreferencesIPC() {
   ipcMain.handle(
     "preferences:updateDailyRandomPoolSize",
     (_e, count: 8 | 12 | 16) => updateDailyRandomPoolSize(count),
+  );
+  ipcMain.handle("preferences:updateTtsVoice", (_e, voice: TtsVoice) =>
+    updateTtsVoice(voice),
   );
 }

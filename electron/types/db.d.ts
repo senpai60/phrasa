@@ -27,10 +27,16 @@ interface ConversationData {
   conversations: Conversation[];
 }
 
+type TtsVoice =
+  | "en-IN-NeerjaExpressiveNeural"
+  | "en-US-GuyNeural"
+  | "en-GB-RyanNeural";
+
 interface Preferences {
   appearance: "paper" | "ink";
   dailyRandomPoolSize: 8 | 12 | 16;
   geminiApiKey: string | null;
+  ttsVoice: TtsVoice;
 }
 
 interface MainDb {

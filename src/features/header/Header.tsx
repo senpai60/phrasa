@@ -11,6 +11,7 @@ import {
   WinRestoreIcon,
 } from "../../shared/Icons";
 import { PreferencesModal } from "../preferences/PreferencesModal";
+import { DEFAULT_TTS_VOICE } from "../../shared/voices";
 
 type HeaderProps = {
   archiveCount: number;
@@ -23,6 +24,7 @@ export const Header: React.FC<HeaderProps> = ({ archiveCount }) => {
   const isToday = location.pathname === "/";
   const [appearance, setAppearance] = useState<"paper" | "ink">("paper");
   const [poolSize, setPoolSize] = useState<8 | 12 | 16>(8);
+  const [ttsVoice, setTtsVoice] = useState<TtsVoice>(DEFAULT_TTS_VOICE);
   const [hasApiKey, setHasApiKey] = useState(false);
   const [prefsOpen, setPrefsOpen] = useState(false);
   const [isMaximized, setIsMaximized] = useState(false);
@@ -39,6 +41,7 @@ export const Header: React.FC<HeaderProps> = ({ archiveCount }) => {
       if (!res?.ok) return;
       setAppearance(res.preferences.appearance);
       setPoolSize(res.preferences.dailyRandomPoolSize);
+      setTtsVoice(res.preferences.ttsVoice ?? DEFAULT_TTS_VOICE);
       setHasApiKey(res.preferences.hasGeminiApiKey);
       document.documentElement.setAttribute(
         "data-theme",
@@ -56,6 +59,11 @@ export const Header: React.FC<HeaderProps> = ({ archiveCount }) => {
   const handlePoolSizeChange = async (count: 8 | 12 | 16) => {
     setPoolSize(count);
     await window.PreferencesApi?.updateDailyRandomPoolSize(count);
+  };
+
+  const handleTtsVoiceChange = async (voice: TtsVoice) => {
+    setTtsVoice(voice);
+    await window.PreferencesApi?.updateTtsVoice(voice);
   };
 
   return (
@@ -158,10 +166,12 @@ export const Header: React.FC<HeaderProps> = ({ archiveCount }) => {
         open={prefsOpen}
         appearance={appearance}
         poolSize={poolSize}
+        ttsVoice={ttsVoice}
         hasApiKey={hasApiKey}
         onClose={() => setPrefsOpen(false)}
         onAppearanceChange={handleAppearanceChange}
         onPoolSizeChange={handlePoolSizeChange}
+        onTtsVoiceChange={handleTtsVoiceChange}
         onApiKeySaved={() => setHasApiKey(true)}
       />
     </>

@@ -5,6 +5,7 @@ import { registerWordIPC } from "./words/wordsIpc";
 import { registerPreferencesIPC } from "./preferences/preferenceIpc";
 import { registerArchiveIPC } from "./archive/archiveIpc";
 import { registerConversationIPC } from "./conversation/conversationIpc";
+import { registerTtsIPC } from "./tts/ttsIpc";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -112,5 +113,6 @@ app.whenReady().then(() => {
   registerPreferencesIPC();
   registerArchiveIPC();
   registerConversationIPC();
+  registerTtsIPC();
   createWindow();
 });

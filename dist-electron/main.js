@@ -1,177 +1,201 @@
-import { app as m, ipcMain as i, safeStorage as w, BrowserWindow as D } from "electron";
+import { app as w, ipcMain as i, safeStorage as v, BrowserWindow as k } from "electron";
 import { fileURLToPath as W } from "node:url";
-import c from "node:path";
-import f from "node:fs";
-import { GoogleGenAI as x } from "@google/genai";
-const g = {
+import u from "node:path";
+import g from "node:fs";
+import { GoogleGenAI as M } from "@google/genai";
+import { MsEdgeTTS as _, OUTPUT_FORMAT as z } from "msedge-tts";
+const S = {
   words: [],
   conversationData: [],
   dailyWordEntry: [],
-  preferences: { appearance: "paper", dailyRandomPoolSize: 8, geminiApiKey: null }
+  preferences: {
+    appearance: "paper",
+    dailyRandomPoolSize: 8,
+    geminiApiKey: null,
+    ttsVoice: "en-IN-NeerjaExpressiveNeural"
+  }
 };
-function E() {
-  const n = m.getPath("userData");
-  return f.mkdirSync(n, { recursive: !0 }), c.join(n, "phrasaDB.json");
+function I() {
+  const e = w.getPath("userData");
+  return g.mkdirSync(e, { recursive: !0 }), u.join(e, "phrasaDB.json");
 }
-function s() {
-  const n = E();
-  if (!f.existsSync(n))
-    return f.writeFileSync(n, JSON.stringify(g, null, 2), "utf-8"), g;
-  const e = f.readFileSync(n, "utf-8"), t = JSON.parse(e);
+function d() {
+  const e = I();
+  if (!g.existsSync(e))
+    return g.writeFileSync(e, JSON.stringify(S, null, 2), "utf-8"), S;
+  const n = g.readFileSync(e, "utf-8"), t = JSON.parse(n);
   return {
-    ...g,
+    ...S,
     ...t,
-    preferences: { ...g.preferences, ...t.preferences }
+    preferences: { ...S.preferences, ...t.preferences }
   };
 }
-function u(n) {
-  const e = E();
-  f.writeFileSync(e, JSON.stringify(n, null, 2), "utf-8");
+function f(e) {
+  const n = I();
+  g.writeFileSync(n, JSON.stringify(e, null, 2), "utf-8");
 }
-function k() {
+function A() {
   return (/* @__PURE__ */ new Date()).toLocaleDateString("en-CA");
 }
-function B(n) {
-  const e = Array.from(
-    new Set(n.map((l) => l.trim()).filter(Boolean))
+function U(e) {
+  const n = Array.from(
+    new Set(e.map((c) => c.trim()).filter(Boolean))
   );
-  if (e.length !== 5)
+  if (n.length !== 5)
     return {
       ok: !1,
       reason: "no valid words provided the expected word count should be 5"
     };
-  const t = s(), r = k();
-  if (t.dailyWordEntry.find((l) => l.date === r))
+  const t = d(), r = A();
+  if (t.dailyWordEntry.find((c) => c.date === r))
     return {
       ok: !1,
       reason: "Today's 5 words are already locked."
     };
-  const d = { date: r, wordIDS: e };
-  return t.dailyWordEntry.push(d), u(t), { ok: !0, entry: d };
+  const s = { date: r, wordIDS: n };
+  return t.dailyWordEntry.push(s), f(t), { ok: !0, entry: s };
 }
-function A() {
-  const n = s();
-  return { ok: !0, words: O(
-    n.words,
-    n.dailyWordEntry,
-    n.preferences.dailyRandomPoolSize
+function D() {
+  const e = d();
+  return { ok: !0, words: L(
+    e.words,
+    e.dailyWordEntry,
+    e.preferences.dailyRandomPoolSize
   ) };
 }
-function O(n, e, t) {
-  const r = new Set(e.flatMap((v) => v.wordIDS)), a = /* @__PURE__ */ new Set(), d = [], l = n.length;
-  if (l === 0 || t <= 0) return d;
-  const y = t * 10;
-  let R = 0;
-  for (; d.length < t && R < y; ) {
-    R++;
-    const v = Math.floor(Math.random() * l), h = n[v];
-    !r.has(h.id) && !a.has(h.id) && (a.add(h.id), d.push(h));
+function L(e, n, t) {
+  const r = new Set(n.flatMap((m) => m.wordIDS)), a = /* @__PURE__ */ new Set(), s = [], c = e.length;
+  if (c === 0 || t <= 0) return s;
+  const l = t * 10;
+  let p = 0;
+  for (; s.length < t && p < l; ) {
+    p++;
+    const m = Math.floor(Math.random() * c), y = e[m];
+    !r.has(y.id) && !a.has(y.id) && (a.add(y.id), s.push(y));
   }
-  return d;
+  return s;
 }
-function M() {
-  const n = s(), e = k(), t = n.dailyWordEntry.find((r) => r.date === e);
-  return t ? { ok: !0, locked: !0, words: n.words.filter((a) => t.wordIDS.includes(a.id)) } : { ok: !0, locked: !1, words: A().words };
+function V() {
+  const e = d(), n = A(), t = e.dailyWordEntry.find((r) => r.date === n);
+  return t ? { ok: !0, locked: !0, words: e.words.filter((a) => t.wordIDS.includes(a.id)) } : { ok: !0, locked: !1, words: D().words };
 }
-function _(n) {
-  const t = s().words.find((r) => r.id === n);
+function G(e) {
+  const t = d().words.find((r) => r.id === e);
   if (!t)
-    throw new Error(`Word not found for id: ${n}`);
+    throw new Error(`Word not found for id: ${e}`);
   return t;
 }
-const p = {
-  entryDailyWords: B,
-  displayRandomWords: A,
-  getTodaysWords: M,
-  getWordDataById: _
+const h = {
+  entryDailyWords: U,
+  displayRandomWords: D,
+  getTodaysWords: V,
+  getWordDataById: G
 };
-function z() {
+function j() {
   i.handle(
     "words:entryDailyWords",
-    (n, e) => p.entryDailyWords(e)
+    (e, n) => h.entryDailyWords(n)
   ), i.handle(
     "words:displayRandomWords",
-    () => p.displayRandomWords()
-  ), i.handle("words:getTodaysWords", () => p.getTodaysWords()), i.handle(
+    () => h.displayRandomWords()
+  ), i.handle("words:getTodaysWords", () => h.getTodaysWords()), i.handle(
     "words:getWordDataById",
-    (n, e) => p.getWordDataById(e)
+    (e, n) => h.getWordDataById(n)
   );
 }
-function L() {
-  const n = s();
+const P = [
+  "en-IN-NeerjaExpressiveNeural",
+  "en-US-GuyNeural",
+  "en-GB-RyanNeural"
+];
+function $(e) {
+  return e && P.includes(e) ? e : "en-IN-NeerjaExpressiveNeural";
+}
+function K() {
+  const e = d();
   return {
     ok: !0,
     preferences: {
-      appearance: n.preferences.appearance,
-      dailyRandomPoolSize: n.preferences.dailyRandomPoolSize,
-      hasGeminiApiKey: !!n.preferences.geminiApiKey
+      appearance: e.preferences.appearance,
+      dailyRandomPoolSize: e.preferences.dailyRandomPoolSize,
+      hasGeminiApiKey: !!e.preferences.geminiApiKey,
+      ttsVoice: $(e.preferences.ttsVoice)
     }
   };
 }
-function N(n) {
-  const e = n.trim();
-  if (!e)
+function F(e) {
+  const n = e.trim();
+  if (!n)
     return { ok: !1, reason: "API key cannot be empty." };
-  if (!w.isEncryptionAvailable())
+  if (!v.isEncryptionAvailable())
     return {
       ok: !1,
       reason: "Secure storage encryption is not available on this system."
     };
-  const t = s(), r = w.encryptString(e).toString("base64"), a = !!t.preferences.geminiApiKey;
-  return t.preferences.geminiApiKey = r, u(t), { ok: !0, updated: a };
+  const t = d(), r = v.encryptString(n).toString("base64"), a = !!t.preferences.geminiApiKey;
+  return t.preferences.geminiApiKey = r, f(t), { ok: !0, updated: a };
 }
-function U(n) {
-  const e = s();
-  return e.preferences.appearance = n, u(e), { ok: !0 };
+function H(e) {
+  const n = d();
+  return n.preferences.appearance = e, f(n), { ok: !0 };
 }
-function G(n) {
-  const e = s();
-  return e.preferences.dailyRandomPoolSize = n, u(e), { ok: !0 };
+function J(e) {
+  const n = d();
+  return n.preferences.dailyRandomPoolSize = e, f(n), { ok: !0 };
 }
-function $() {
-  i.handle("preferences:get", () => L()), i.handle(
+function q(e) {
+  if (!P.includes(e))
+    return { ok: !1, reason: "Unsupported voice." };
+  const n = d();
+  return n.preferences.ttsVoice = e, f(n), { ok: !0, voice: e };
+}
+function Y() {
+  i.handle("preferences:get", () => K()), i.handle(
     "preferences:setOrUpdateApiKey",
-    (n, e) => N(e)
+    (e, n) => F(n)
   ), i.handle(
     "preferences:updateAppearance",
-    (n, e) => U(e)
+    (e, n) => H(n)
   ), i.handle(
     "preferences:updateDailyRandomPoolSize",
-    (n, e) => G(e)
+    (e, n) => J(n)
+  ), i.handle(
+    "preferences:updateTtsVoice",
+    (e, n) => q(n)
   );
 }
-function j() {
-  const n = s(), e = new Map(n.words.map((r) => [r.id, r]));
-  return { ok: !0, days: n.dailyWordEntry.map((r) => ({
+function Z() {
+  const e = d(), n = new Map(e.words.map((r) => [r.id, r]));
+  return { ok: !0, days: e.dailyWordEntry.map((r) => ({
     date: r.date,
-    words: (r.wordIDS ?? []).map((a) => e.get(a)).filter((a) => !!a)
+    words: (r.wordIDS ?? []).map((a) => n.get(a)).filter((a) => !!a)
   })).sort((r, a) => a.date.localeCompare(r.date)) };
 }
-function K() {
-  i.handle("archive:get", () => j());
+function Q() {
+  i.handle("archive:get", () => Z());
 }
-function F() {
-  const e = s().preferences.geminiApiKey;
-  return !e || !w.isEncryptionAvailable() ? null : w.decryptString(Buffer.from(e, "base64"));
+function X() {
+  const n = d().preferences.geminiApiKey;
+  return !n || !v.isEncryptionAvailable() ? null : v.decryptString(Buffer.from(n, "base64"));
 }
-async function V(n) {
-  const e = F();
-  if (!e)
+async function ee(e) {
+  const n = X();
+  if (!n)
     throw new Error("Gemini API key is not set.");
-  const r = await new x({ apiKey: e }).interactions.create({
+  const r = await new M({ apiKey: n }).interactions.create({
     model: "gemini-helium",
-    input: n
+    input: e
   });
   if (!r.output_text)
     throw new Error("Empty response from Gemini.");
   return r.output_text;
 }
-const H = (n) => {
-  const { word: e, meaning: t, example: r, situation: a } = n;
+const ne = (e) => {
+  const { word: n, meaning: t, example: r, situation: a } = e;
   return `You are a friendly spoken English coach helping a learner truly understand and use one target word in real life.
 
 ## TARGET WORD
-Word: ${e}
+Word: ${n}
 Meaning: ${t}
 Example: ${r}
 
@@ -179,10 +203,10 @@ Example: ${r}
 ${a}
 
 ## MOST IMPORTANT RULE — SIMPLE ENGLISH ONLY
-The target word "${e}" must be the ONLY difficult word in the entire conversation.
+The target word "${n}" must be the ONLY difficult word in the entire conversation.
 - Every other word must be very simple, everyday spoken English (A2–B1 level) that anyone immediately understands.
 - NEVER use rare words, literary words, fancy adjectives, heavy idioms, or slang (avoid words like "gusts", "rusty", "snagged", "cringing", "sleek", "collocations", "trade-offs", "daunting", etc.).
-- Even if "${e}" is a hard word, keep ALL surrounding words basic and clear.
+- Even if "${n}" is a hard word, keep ALL surrounding words basic and clear.
 
 Compare:
 - BAD: "I am shocked my rusty balcony chair managed to withstand those strong gusts." (too many hard words!)
@@ -192,8 +216,8 @@ Compare:
 1. Make it feel like a real, friendly chat two normal people actually have in "${a}".
 2. Keep every single line SHORT: 1–2 simple sentences (about 8–18 words). Easy to read and speak out loud.
 3. Write **10 to 12 exchanges** total — crisp, connected, and natural (not long, not rushed).
-4. Use "${e}" naturally **3 to 4 times** across the conversation, including in the learner's ("green") lines so the learner practices saying it too.
-5. Make each sentence around "${e}" give a clear clue about its meaning through simple real-life experience (work, weather, phone, travel, friends, food, etc.) — without giving a dictionary definition.
+4. Use "${n}" naturally **3 to 4 times** across the conversation, including in the learner's ("green") lines so the learner practices saying it too.
+5. Make each sentence around "${n}" give a clear clue about its meaning through simple real-life experience (work, weather, phone, travel, friends, food, etc.) — without giving a dictionary definition.
 6. Every reply must react naturally to the previous line. Don't sound like a robotic textbook or an interview.
 7. Start with a casual greeting/opening for "${a}" and end with a warm, natural goodbye.
 
@@ -214,7 +238,7 @@ Rules:
 - "green" is always the learner's reply.
 - Both fields must be non-empty, short, and written in basic everyday English.
 `;
-}, S = [
+}, b = [
   "Airport",
   "Flight",
   "Airline Check-in",
@@ -293,68 +317,117 @@ Rules:
   "Embassy",
   "Tourist Attraction"
 ];
-function J(n = 6) {
-  const e = Math.min(n, S.length), t = /* @__PURE__ */ new Set();
-  for (; t.size < e; ) {
-    const r = Math.floor(Math.random() * S.length);
-    t.add(S[r]);
+function te(e = 6) {
+  const n = Math.min(e, b.length), t = /* @__PURE__ */ new Set();
+  for (; t.size < n; ) {
+    const r = Math.floor(Math.random() * b.length);
+    t.add(b[r]);
   }
   return Array.from(t);
 }
-async function q(n, e) {
-  const t = p.getWordDataById(n);
+async function re(e, n) {
+  const t = h.getWordDataById(e);
   if (!t) return null;
-  const r = H({
+  const r = ne({
     word: t.word,
     meaning: t.meaning,
     example: t.example,
     difficulty: t.difficulty,
-    situation: e
+    situation: n
   });
   try {
-    const d = (await V(r)).trim().replace(/^```(?:json)?\s*|\s*```$/g, ""), l = JSON.parse(d), y = {
-      situation: e,
+    const s = (await ee(r)).trim().replace(/^```(?:json)?\s*|\s*```$/g, ""), c = JSON.parse(s), l = {
+      situation: n,
       conversationId: crypto.randomUUID(),
-      sentences: l.sentences
+      sentences: c.sentences
     };
-    return P(n, y), y;
+    return C(e, l), l;
   } catch (a) {
     return console.log(a), null;
   }
 }
-function P(n, e) {
-  const t = s(), r = t.conversationData.find((d) => d.wordId === n);
+function C(e, n) {
+  const t = d(), r = t.conversationData.find((s) => s.wordId === e);
   if (r)
-    return r.conversations.push(e), u(t), r;
-  const a = { wordId: n, conversations: [e] };
-  return t.conversationData.push(a), u(t), a;
+    return r.conversations.push(n), f(t), r;
+  const a = { wordId: e, conversations: [n] };
+  return t.conversationData.push(a), f(t), a;
 }
-function Y(n) {
-  const t = s().conversationData.find((r) => r.wordId === n);
+function oe(e) {
+  const t = d().conversationData.find((r) => r.wordId === e);
   return t ? t.conversations : [];
 }
-function Q() {
+function ae() {
   i.handle(
     "conversation:getRandomSituations",
-    (n, e) => J(e)
+    (e, n) => te(n)
   ), i.handle(
     "conversation:getConversationsByWordId",
-    (n, e) => Y(e)
+    (e, n) => oe(n)
   ), i.handle(
     "conversation:getConversation",
-    (n, e, t) => q(e, t)
+    (e, n, t) => re(n, t)
   ), i.handle(
     "conversation:saveConversationData",
-    (n, e, t) => P(e, t)
+    (e, n, t) => C(n, t)
   );
 }
-const I = c.dirname(W(import.meta.url));
-process.env.APP_ROOT = c.join(I, "..");
-const b = process.env.VITE_DEV_SERVER_URL, re = c.join(process.env.APP_ROOT, "dist-electron"), C = c.join(process.env.APP_ROOT, "dist");
-process.env.VITE_PUBLIC = b ? c.join(process.env.APP_ROOT, "public") : C;
+const T = [
+  "en-IN-NeerjaExpressiveNeural",
+  "en-US-GuyNeural",
+  "en-GB-RyanNeural"
+];
+function ie(e) {
+  if (!e || e === 1) return "+0%";
+  const n = Math.round((e - 1) * 100);
+  return `${n >= 0 ? "+" : ""}${n}%`;
+}
+async function se(e, n = {}) {
+  const t = e.trim();
+  if (!t)
+    return { ok: !1, reason: "Text is empty." };
+  const a = d().preferences.ttsVoice, s = n.voice && T.includes(n.voice) ? n.voice : T.includes(a) ? a : "en-IN-NeerjaExpressiveNeural", c = new _({ connectionTimeoutMs: 1e4 });
+  try {
+    await c.setMetadata(
+      s,
+      z.AUDIO_24KHZ_48KBITRATE_MONO_MP3
+    );
+    const { audioStream: l } = c.toStream(t, {
+      rate: ie(n.rate ?? 1.08),
+      pitch: "+2%"
+    }), p = [];
+    await new Promise((y, B) => {
+      l.on("data", (E) => {
+        p.push(Buffer.from(E));
+      }), l.on("end", () => y()), l.on("error", (E) => B(E));
+    });
+    const m = Buffer.concat(p);
+    return m.length === 0 ? { ok: !1, reason: "Empty audio returned by Neural TTS." } : {
+      ok: !0,
+      audioBase64: m.toString("base64"),
+      mimeType: "audio/mpeg",
+      voice: s
+    };
+  } catch (l) {
+    const p = l instanceof Error ? l.message : String(l);
+    return console.error(`TTS error (${s}):`, p), { ok: !1, reason: p };
+  } finally {
+    c.close();
+  }
+}
+function de() {
+  i.handle(
+    "tts:synthesize",
+    (e, n, t) => se(n, t)
+  );
+}
+const O = u.dirname(W(import.meta.url));
+process.env.APP_ROOT = u.join(O, "..");
+const R = process.env.VITE_DEV_SERVER_URL, ye = u.join(process.env.APP_ROOT, "dist-electron"), x = u.join(process.env.APP_ROOT, "dist");
+process.env.VITE_PUBLIC = R ? u.join(process.env.APP_ROOT, "public") : x;
 let o;
-function T() {
-  o = new D({
+function N() {
+  o = new k({
     title: "Pharasa",
     width: 1200,
     height: 800,
@@ -363,9 +436,9 @@ function T() {
     frame: !1,
     backgroundColor: "#f6f4ef",
     autoHideMenuBar: !0,
-    icon: c.join(process.env.VITE_PUBLIC, "electron-vite.svg"),
+    icon: u.join(process.env.VITE_PUBLIC, "electron-vite.svg"),
     webPreferences: {
-      preload: c.join(I, "preload.mjs")
+      preload: u.join(O, "preload.mjs")
     }
   }), o.webContents.on("did-finish-load", () => {
     o == null || o.webContents.send("main-process-message", (/* @__PURE__ */ new Date()).toLocaleString()), o == null || o.webContents.send("window:maximized", o.isMaximized());
@@ -373,7 +446,7 @@ function T() {
     o == null || o.webContents.send("window:maximized", !0);
   }), o.on("unmaximize", () => {
     o == null || o.webContents.send("window:maximized", !1);
-  }), b ? o.loadURL(b) : o.loadFile(c.join(C, "index.html"));
+  }), R ? o.loadURL(R) : o.loadFile(u.join(x, "index.html"));
 }
 i.on("window:minimize", () => {
   o == null || o.minimize();
@@ -385,17 +458,17 @@ i.on("window:close", () => {
   o == null || o.close();
 });
 i.handle("window:is-maximized", () => (o == null ? void 0 : o.isMaximized()) ?? !1);
-m.on("window-all-closed", () => {
-  process.platform !== "darwin" && (m.quit(), o = null);
+w.on("window-all-closed", () => {
+  process.platform !== "darwin" && (w.quit(), o = null);
 });
-m.on("activate", () => {
-  D.getAllWindows().length === 0 && T();
+w.on("activate", () => {
+  k.getAllWindows().length === 0 && N();
 });
-m.whenReady().then(() => {
-  z(), $(), K(), Q(), T();
+w.whenReady().then(() => {
+  j(), Y(), Q(), ae(), de(), N();
 });
 export {
-  re as MAIN_DIST,
-  C as RENDERER_DIST,
-  b as VITE_DEV_SERVER_URL
+  ye as MAIN_DIST,
+  x as RENDERER_DIST,
+  R as VITE_DEV_SERVER_URL
 };

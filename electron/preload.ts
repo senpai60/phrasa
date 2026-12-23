@@ -57,6 +57,13 @@ contextBridge.exposeInMainWorld("PreferencesApi", {
     ipcRenderer.invoke("preferences:updateAppearance", mode),
   updateDailyRandomPoolSize: (count: 8 | 12 | 16) =>
     ipcRenderer.invoke("preferences:updateDailyRandomPoolSize", count),
+  updateTtsVoice: (voice: TtsVoice) =>
+    ipcRenderer.invoke("preferences:updateTtsVoice", voice),
+});
+
+contextBridge.exposeInMainWorld("TtsApi", {
+  synthesize: (text: string, options?: { voice?: TtsVoice; rate?: number }) =>
+    ipcRenderer.invoke("tts:synthesize", text, options),
 });
 
 contextBridge.exposeInMainWorld("ArchiveApi", {

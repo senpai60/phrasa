@@ -37,6 +37,7 @@ interface Window {
   PreferencesApi?: PreferencesApi;
   ArchiveApi?: ArchiveApi;
   ConversationApi?: ConversationApi;
+  TtsApi?: TtsApi;
 }
 
 interface WordsApi {
@@ -50,6 +51,7 @@ interface PreferencesData {
   appearance: "paper" | "ink";
   dailyRandomPoolSize: 8 | 12 | 16;
   hasGeminiApiKey: boolean;
+  ttsVoice: TtsVoice;
 }
 
 interface PreferencesApi {
@@ -59,6 +61,19 @@ interface PreferencesApi {
   ) => Promise<{ ok: true; updated: boolean } | { ok: false; reason: string }>;
   updateAppearance: (mode: "paper" | "ink") => Promise<{ ok: true }>;
   updateDailyRandomPoolSize: (count: 8 | 12 | 16) => Promise<{ ok: true }>;
+  updateTtsVoice: (
+    voice: TtsVoice,
+  ) => Promise<{ ok: true; voice: TtsVoice } | { ok: false; reason: string }>;
+}
+
+interface TtsApi {
+  synthesize: (
+    text: string,
+    options?: { voice?: TtsVoice; rate?: number },
+  ) => Promise<
+    | { ok: true; audioBase64: string; mimeType: string; voice: string }
+    | { ok: false; reason: string }
+  >;
 }
 
 interface ArchiveDay {
