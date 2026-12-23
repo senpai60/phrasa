@@ -4,7 +4,7 @@ import path from "node:path";
 
 const defaultDB: MainDb = {
   words: [],
-  conversations: [],
+  conversationData: [],
   dailyWordEntry: [],
   preferences: { appearance: "paper", dailyRandomPoolSize: 8, geminiApiKey: null },
 };

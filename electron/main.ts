@@ -4,6 +4,7 @@ import path from "node:path";
 import { registerWordIPC } from "./words/wordsIpc";
 import { registerPreferencesIPC } from "./preferences/preferenceIpc";
 import { registerArchiveIPC } from "./archive/archiveIpc";
+import { registerConversationIPC } from "./conversation/conversationIpc";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -110,5 +111,6 @@ app.whenReady().then(() => {
   registerWordIPC();
   registerPreferencesIPC();
   registerArchiveIPC();
+  registerConversationIPC();
   createWindow();
 });

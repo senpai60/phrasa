@@ -35,7 +35,7 @@ interface Preferences {
 
 interface MainDb {
   words: Word[];
-  conversations: any[];
+  conversationData: ConversationData[];
   dailyWordEntry: DailyWordEntry[];
   preferences: Preferences;
 }

@@ -60,3 +60,12 @@ contextBridge.exposeInMainWorld("PreferencesApi", {
 contextBridge.exposeInMainWorld("ArchiveApi", {
   get: () => ipcRenderer.invoke("archive:get"),
 });
+
+contextBridge.exposeInMainWorld("ConversationApi", {
+  getRandomSituations: (count?: number) =>
+    ipcRenderer.invoke("conversation:getRandomSituations", count),
+  getConversation: (wordId: string, situation: string) =>
+    ipcRenderer.invoke("conversation:getConversation", wordId, situation),
+  saveConversationData: (wordId: string, data: Conversation) =>
+    ipcRenderer.invoke("conversation:saveConversationData", wordId, data),
+});

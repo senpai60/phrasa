@@ -85,8 +85,18 @@ function getTodaysWords(): TodaysWordsResult {
   return { ok: true, locked: false, words: displayRandomWords().words };
 }
 
+function getWordDataById(id: string): Word {
+  const db = readDB();
+  const wordData = db.words.find((w) => w.id === id);
+  if (!wordData) {
+    throw new Error(`Word not found for id: ${id}`);
+  }
+  return wordData;
+}
+
 export const WordService = {
   entryDailyWords,
   displayRandomWords,
   getTodaysWords,
+  getWordDataById,
 };

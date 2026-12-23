@@ -36,6 +36,7 @@ interface Window {
   WordsApi?: WordsApi;
   PreferencesApi?: PreferencesApi;
   ArchiveApi?: ArchiveApi;
+  ConversationApi?: ConversationApi;
 }
 
 interface WordsApi {
@@ -66,4 +67,16 @@ interface ArchiveDay {
 
 interface ArchiveApi {
   get: () => Promise<{ ok: true; days: ArchiveDay[] }>;
+}
+
+interface ConversationApi {
+  getRandomSituations: (count?: number) => Promise<string[]>;
+  getConversation: (
+    wordId: string,
+    situation: string,
+  ) => Promise<Conversation | null>;
+  saveConversationData: (
+    wordId: string,
+    data: Conversation,
+  ) => Promise<ConversationData>;
 }
