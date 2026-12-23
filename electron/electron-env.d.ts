@@ -72,6 +72,7 @@ interface ArchiveApi {
 
 interface ConversationApi {
   getRandomSituations: (count?: number) => Promise<string[]>;
+  getConversationsByWordId: (wordId: string) => Promise<Conversation[]>;
   getConversation: (
     wordId: string,
     situation: string,

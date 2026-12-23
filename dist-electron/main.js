@@ -1,248 +1,218 @@
-import { app as f, ipcMain as i, safeStorage as w, BrowserWindow as b } from "electron";
-import { fileURLToPath as C } from "node:url";
-import l from "node:path";
-import h from "node:fs";
-import { GoogleGenAI as W } from "@google/genai";
-const y = {
+import { app as m, ipcMain as i, safeStorage as w, BrowserWindow as D } from "electron";
+import { fileURLToPath as W } from "node:url";
+import c from "node:path";
+import f from "node:fs";
+import { GoogleGenAI as x } from "@google/genai";
+const g = {
   words: [],
   conversationData: [],
   dailyWordEntry: [],
   preferences: { appearance: "paper", dailyRandomPoolSize: 8, geminiApiKey: null }
 };
-function D() {
-  const e = f.getPath("userData");
-  return h.mkdirSync(e, { recursive: !0 }), l.join(e, "phrasaDB.json");
+function E() {
+  const n = m.getPath("userData");
+  return f.mkdirSync(n, { recursive: !0 }), c.join(n, "phrasaDB.json");
 }
-function d() {
-  const e = D();
-  if (!h.existsSync(e))
-    return h.writeFileSync(e, JSON.stringify(y, null, 2), "utf-8"), y;
-  const n = h.readFileSync(e, "utf-8"), t = JSON.parse(n);
+function s() {
+  const n = E();
+  if (!f.existsSync(n))
+    return f.writeFileSync(n, JSON.stringify(g, null, 2), "utf-8"), g;
+  const e = f.readFileSync(n, "utf-8"), t = JSON.parse(e);
   return {
-    ...y,
+    ...g,
     ...t,
-    preferences: { ...y.preferences, ...t.preferences }
+    preferences: { ...g.preferences, ...t.preferences }
   };
 }
-function u(e) {
-  const n = D();
-  h.writeFileSync(n, JSON.stringify(e, null, 2), "utf-8");
+function u(n) {
+  const e = E();
+  f.writeFileSync(e, JSON.stringify(n, null, 2), "utf-8");
 }
-function x() {
+function k() {
   return (/* @__PURE__ */ new Date()).toLocaleDateString("en-CA");
 }
-function O(e) {
-  const n = Array.from(
-    new Set(e.map((c) => c.trim()).filter(Boolean))
+function B(n) {
+  const e = Array.from(
+    new Set(n.map((l) => l.trim()).filter(Boolean))
   );
-  if (n.length !== 5)
+  if (e.length !== 5)
     return {
       ok: !1,
       reason: "no valid words provided the expected word count should be 5"
     };
-  const t = d(), r = x();
-  if (t.dailyWordEntry.find((c) => c.date === r))
+  const t = s(), r = k();
+  if (t.dailyWordEntry.find((l) => l.date === r))
     return {
       ok: !1,
       reason: "Today's 5 words are already locked."
     };
-  const s = { date: r, wordIDS: n };
-  return t.dailyWordEntry.push(s), u(t), { ok: !0, entry: s };
+  const d = { date: r, wordIDS: e };
+  return t.dailyWordEntry.push(d), u(t), { ok: !0, entry: d };
 }
 function A() {
-  const e = d();
-  return { ok: !0, words: B(
-    e.words,
-    e.dailyWordEntry,
-    e.preferences.dailyRandomPoolSize
+  const n = s();
+  return { ok: !0, words: O(
+    n.words,
+    n.dailyWordEntry,
+    n.preferences.dailyRandomPoolSize
   ) };
 }
-function B(e, n, t) {
-  const r = new Set(n.flatMap((v) => v.wordIDS)), a = /* @__PURE__ */ new Set(), s = [], c = e.length;
-  if (c === 0 || t <= 0) return s;
-  const m = t * 10;
-  let E = 0;
-  for (; s.length < t && E < m; ) {
-    E++;
-    const v = Math.floor(Math.random() * c), g = e[v];
-    !r.has(g.id) && !a.has(g.id) && (a.add(g.id), s.push(g));
+function O(n, e, t) {
+  const r = new Set(e.flatMap((v) => v.wordIDS)), a = /* @__PURE__ */ new Set(), d = [], l = n.length;
+  if (l === 0 || t <= 0) return d;
+  const y = t * 10;
+  let R = 0;
+  for (; d.length < t && R < y; ) {
+    R++;
+    const v = Math.floor(Math.random() * l), h = n[v];
+    !r.has(h.id) && !a.has(h.id) && (a.add(h.id), d.push(h));
   }
-  return s;
+  return d;
 }
 function M() {
-  const e = d(), n = x(), t = e.dailyWordEntry.find((r) => r.date === n);
-  return t ? { ok: !0, locked: !0, words: e.words.filter((a) => t.wordIDS.includes(a.id)) } : { ok: !0, locked: !1, words: A().words };
+  const n = s(), e = k(), t = n.dailyWordEntry.find((r) => r.date === e);
+  return t ? { ok: !0, locked: !0, words: n.words.filter((a) => t.wordIDS.includes(a.id)) } : { ok: !0, locked: !1, words: A().words };
 }
-function _(e) {
-  const t = d().words.find((r) => r.id === e);
+function _(n) {
+  const t = s().words.find((r) => r.id === n);
   if (!t)
-    throw new Error(`Word not found for id: ${e}`);
+    throw new Error(`Word not found for id: ${n}`);
   return t;
 }
 const p = {
-  entryDailyWords: O,
+  entryDailyWords: B,
   displayRandomWords: A,
   getTodaysWords: M,
   getWordDataById: _
 };
-function U() {
+function z() {
   i.handle(
     "words:entryDailyWords",
-    (e, n) => p.entryDailyWords(n)
+    (n, e) => p.entryDailyWords(e)
   ), i.handle(
     "words:displayRandomWords",
     () => p.displayRandomWords()
   ), i.handle("words:getTodaysWords", () => p.getTodaysWords()), i.handle(
     "words:getWordDataById",
-    (e, n) => p.getWordDataById(n)
+    (n, e) => p.getWordDataById(e)
   );
 }
-function z() {
-  const e = d();
+function L() {
+  const n = s();
   return {
     ok: !0,
     preferences: {
-      appearance: e.preferences.appearance,
-      dailyRandomPoolSize: e.preferences.dailyRandomPoolSize,
-      hasGeminiApiKey: !!e.preferences.geminiApiKey
+      appearance: n.preferences.appearance,
+      dailyRandomPoolSize: n.preferences.dailyRandomPoolSize,
+      hasGeminiApiKey: !!n.preferences.geminiApiKey
     }
   };
 }
-function N(e) {
-  const n = e.trim();
-  if (!n)
+function N(n) {
+  const e = n.trim();
+  if (!e)
     return { ok: !1, reason: "API key cannot be empty." };
   if (!w.isEncryptionAvailable())
     return {
       ok: !1,
       reason: "Secure storage encryption is not available on this system."
     };
-  const t = d(), r = w.encryptString(n).toString("base64"), a = !!t.preferences.geminiApiKey;
+  const t = s(), r = w.encryptString(e).toString("base64"), a = !!t.preferences.geminiApiKey;
   return t.preferences.geminiApiKey = r, u(t), { ok: !0, updated: a };
 }
-function K(e) {
-  const n = d();
-  return n.preferences.appearance = e, u(n), { ok: !0 };
+function U(n) {
+  const e = s();
+  return e.preferences.appearance = n, u(e), { ok: !0 };
 }
-function j(e) {
-  const n = d();
-  return n.preferences.dailyRandomPoolSize = e, u(n), { ok: !0 };
+function G(n) {
+  const e = s();
+  return e.preferences.dailyRandomPoolSize = n, u(e), { ok: !0 };
 }
-function G() {
-  i.handle("preferences:get", () => z()), i.handle(
+function $() {
+  i.handle("preferences:get", () => L()), i.handle(
     "preferences:setOrUpdateApiKey",
-    (e, n) => N(n)
+    (n, e) => N(e)
   ), i.handle(
     "preferences:updateAppearance",
-    (e, n) => K(n)
+    (n, e) => U(e)
   ), i.handle(
     "preferences:updateDailyRandomPoolSize",
-    (e, n) => j(n)
+    (n, e) => G(e)
   );
 }
-function L() {
-  const e = d(), n = new Map(e.words.map((r) => [r.id, r]));
-  return { ok: !0, days: e.dailyWordEntry.map((r) => ({
+function j() {
+  const n = s(), e = new Map(n.words.map((r) => [r.id, r]));
+  return { ok: !0, days: n.dailyWordEntry.map((r) => ({
     date: r.date,
-    words: (r.wordIDS ?? []).map((a) => n.get(a)).filter((a) => !!a)
+    words: (r.wordIDS ?? []).map((a) => e.get(a)).filter((a) => !!a)
   })).sort((r, a) => a.date.localeCompare(r.date)) };
 }
-function V() {
-  i.handle("archive:get", () => L());
+function K() {
+  i.handle("archive:get", () => j());
 }
-function q() {
-  const n = d().preferences.geminiApiKey;
-  return !n || !w.isEncryptionAvailable() ? null : w.decryptString(Buffer.from(n, "base64"));
+function F() {
+  const e = s().preferences.geminiApiKey;
+  return !e || !w.isEncryptionAvailable() ? null : w.decryptString(Buffer.from(e, "base64"));
 }
-async function F(e) {
-  const n = q();
-  if (!n)
+async function V(n) {
+  const e = F();
+  if (!e)
     throw new Error("Gemini API key is not set.");
-  const r = await new W({ apiKey: n }).interactions.create({
+  const r = await new x({ apiKey: e }).interactions.create({
     model: "gemini-helium",
-    input: e
+    input: n
   });
   if (!r.output_text)
     throw new Error("Empty response from Gemini.");
   return r.output_text;
 }
-const $ = (e) => {
-  const { word: n, meaning: t, example: r, difficulty: a, situation: s } = e;
-  return `You are an expert English conversation designer and spoken English coach.
-
-Your task is to create a realistic, engaging, and natural English conversation that helps a learner understand and practice a specific vocabulary word through everyday communication.
+const H = (n) => {
+  const { word: e, meaning: t, example: r, situation: a } = n;
+  return `You are a friendly spoken English coach helping a learner truly understand and use one target word in real life.
 
 ## TARGET WORD
-Word: {${n}}
-Meaning: {${t}}
-Example: {${r}}
-Difficulty: {${a}}
+Word: ${e}
+Meaning: ${t}
+Example: ${r}
 
-## CONVERSATION SITUATION
-{${s}}
+## SITUATION
+${a}
 
-## CONVERSATION REQUIREMENTS
+## MOST IMPORTANT RULE — SIMPLE ENGLISH ONLY
+The target word "${e}" must be the ONLY difficult word in the entire conversation.
+- Every other word must be very simple, everyday spoken English (A2–B1 level) that anyone immediately understands.
+- NEVER use rare words, literary words, fancy adjectives, heavy idioms, or slang (avoid words like "gusts", "rusty", "snagged", "cringing", "sleek", "collocations", "trade-offs", "daunting", etc.).
+- Even if "${e}" is a hard word, keep ALL surrounding words basic and clear.
 
-1. Create a realistic conversation that would naturally happen in the given situation.
+Compare:
+- BAD: "I am shocked my rusty balcony chair managed to withstand those strong gusts." (too many hard words!)
+- GOOD: "My old chair is still strong. It can withstand heavy wind and rain." (only the target word stands out!)
 
-2. The conversation must take approximately 3–5 minutes to speak at a normal conversational pace. Do not create an overly short conversation or an unnecessarily long one.
+## CONVERSATION STYLE
+1. Make it feel like a real, friendly chat two normal people actually have in "${a}".
+2. Keep every single line SHORT: 1–2 simple sentences (about 8–18 words). Easy to read and speak out loud.
+3. Write **10 to 12 exchanges** total — crisp, connected, and natural (not long, not rushed).
+4. Use "${e}" naturally **3 to 4 times** across the conversation, including in the learner's ("green") lines so the learner practices saying it too.
+5. Make each sentence around "${e}" give a clear clue about its meaning through simple real-life experience (work, weather, phone, travel, friends, food, etc.) — without giving a dictionary definition.
+6. Every reply must react naturally to the previous line. Don't sound like a robotic textbook or an interview.
+7. Start with a casual greeting/opening for "${a}" and end with a warm, natural goodbye.
 
-3. Use the target word naturally 2–3 times throughout the conversation.
-
-4. The target word must be used correctly according to its actual meaning. Each usage should help the learner understand how the word works in a real-life context.
-
-5. Do not make the entire conversation revolve around the target word. Introduce it naturally, then allow the conversation to develop into other relevant and interesting topics.
-
-6. Keep the conversation engaging and conversational. Include:
-   - Natural follow-up questions.
-   - Relevant responses and reactions.
-   - Small details and personal opinions.
-   - Occasional interesting or unexpected conversational turns.
-   - Smooth transitions between topics.
-
-7. Every follow-up must make sense in relation to the previous dialogue. Avoid random or disconnected questions.
-
-8. Use practical, everyday English that people actually speak. Avoid textbook-style sentences, robotic responses, overly formal language, and unnecessary complex vocabulary.
-
-9. Match the language difficulty to the provided difficulty level.
-
-10. The AI should sound friendly, expressive, and human. It should not behave like an interviewer asking a sequence of unrelated questions.
-
-11. The user should have genuine opportunities to respond, express opinions, explain things, and make decisions.
-
-12. Do not explicitly explain the target word's meaning during the conversation. Teach it naturally through context.
-
-## CONVERSATION STRUCTURE
-
-- Start with a natural opening appropriate to the situation.
-- Introduce the target word naturally within the early part of the conversation.
-- Develop the conversation through meaningful follow-up exchanges.
-- Explore related but different topics to keep it interesting.
-- Use the target word again naturally where appropriate.
-- End with a natural closing, without abruptly stopping.
-
-## OUTPUT RULES
-
-Return valid JSON only. Do not include Markdown, explanations, or text outside the JSON.
-
-Use this exact structure:
+## OUTPUT FORMAT
+Return valid JSON only. No markdown, no backticks, no extra text outside the JSON.
 
 {
   "sentences": [
     {
-      "red": "AI's spoken sentence",
-      "green": "Suggested user response"
+      "red": "Simple, natural spoken line by the AI",
+      "green": "Simple, natural suggested reply for the learner"
     }
   ]
 }
 
-IMPORTANT:
-- "red" is always spoken by the AI.
-- "green" is a suggested response for the learner.
-- Each object represents one conversational exchange.
-- Keep both responses natural and relevant.
-- Do not leave either field empty.
-- Ensure the complete conversation meets the 3–5 minute duration requirement.
+Rules:
+- "red" is always the other person / AI speaking.
+- "green" is always the learner's reply.
+- Both fields must be non-empty, short, and written in basic everyday English.
 `;
 }, S = [
   "Airport",
@@ -323,61 +293,68 @@ IMPORTANT:
   "Embassy",
   "Tourist Attraction"
 ];
-function H(e = 6) {
-  const n = Math.min(e, S.length), t = /* @__PURE__ */ new Set();
-  for (; t.size < n; ) {
+function J(n = 6) {
+  const e = Math.min(n, S.length), t = /* @__PURE__ */ new Set();
+  for (; t.size < e; ) {
     const r = Math.floor(Math.random() * S.length);
     t.add(S[r]);
   }
   return Array.from(t);
 }
-async function J(e, n) {
-  const t = p.getWordDataById(e);
+async function q(n, e) {
+  const t = p.getWordDataById(n);
   if (!t) return null;
-  const r = $({
+  const r = H({
     word: t.word,
     meaning: t.meaning,
     example: t.example,
     difficulty: t.difficulty,
-    situation: n
+    situation: e
   });
   try {
-    const s = (await F(r)).trim().replace(/^```(?:json)?\s*|\s*```$/g, ""), c = JSON.parse(s), m = {
-      situation: n,
+    const d = (await V(r)).trim().replace(/^```(?:json)?\s*|\s*```$/g, ""), l = JSON.parse(d), y = {
+      situation: e,
       conversationId: crypto.randomUUID(),
-      sentences: c.sentences
+      sentences: l.sentences
     };
-    return P(e, m), m;
+    return P(n, y), y;
   } catch (a) {
     return console.log(a), null;
   }
 }
-function P(e, n) {
-  const t = d(), r = t.conversationData.find((s) => s.wordId === e);
+function P(n, e) {
+  const t = s(), r = t.conversationData.find((d) => d.wordId === n);
   if (r)
-    return r.conversations.push(n), u(t), r;
-  const a = { wordId: e, conversations: [n] };
+    return r.conversations.push(e), u(t), r;
+  const a = { wordId: n, conversations: [e] };
   return t.conversationData.push(a), u(t), a;
 }
-function Y() {
+function Y(n) {
+  const t = s().conversationData.find((r) => r.wordId === n);
+  return t ? t.conversations : [];
+}
+function Q() {
   i.handle(
     "conversation:getRandomSituations",
-    (e, n) => H(n)
+    (n, e) => J(e)
+  ), i.handle(
+    "conversation:getConversationsByWordId",
+    (n, e) => Y(e)
   ), i.handle(
     "conversation:getConversation",
-    (e, n, t) => J(n, t)
+    (n, e, t) => q(e, t)
   ), i.handle(
     "conversation:saveConversationData",
-    (e, n, t) => P(n, t)
+    (n, e, t) => P(e, t)
   );
 }
-const k = l.dirname(C(import.meta.url));
-process.env.APP_ROOT = l.join(k, "..");
-const R = process.env.VITE_DEV_SERVER_URL, te = l.join(process.env.APP_ROOT, "dist-electron"), I = l.join(process.env.APP_ROOT, "dist");
-process.env.VITE_PUBLIC = R ? l.join(process.env.APP_ROOT, "public") : I;
+const I = c.dirname(W(import.meta.url));
+process.env.APP_ROOT = c.join(I, "..");
+const b = process.env.VITE_DEV_SERVER_URL, re = c.join(process.env.APP_ROOT, "dist-electron"), C = c.join(process.env.APP_ROOT, "dist");
+process.env.VITE_PUBLIC = b ? c.join(process.env.APP_ROOT, "public") : C;
 let o;
 function T() {
-  o = new b({
+  o = new D({
     title: "Pharasa",
     width: 1200,
     height: 800,
@@ -386,9 +363,9 @@ function T() {
     frame: !1,
     backgroundColor: "#f6f4ef",
     autoHideMenuBar: !0,
-    icon: l.join(process.env.VITE_PUBLIC, "electron-vite.svg"),
+    icon: c.join(process.env.VITE_PUBLIC, "electron-vite.svg"),
     webPreferences: {
-      preload: l.join(k, "preload.mjs")
+      preload: c.join(I, "preload.mjs")
     }
   }), o.webContents.on("did-finish-load", () => {
     o == null || o.webContents.send("main-process-message", (/* @__PURE__ */ new Date()).toLocaleString()), o == null || o.webContents.send("window:maximized", o.isMaximized());
@@ -396,7 +373,7 @@ function T() {
     o == null || o.webContents.send("window:maximized", !0);
   }), o.on("unmaximize", () => {
     o == null || o.webContents.send("window:maximized", !1);
-  }), R ? o.loadURL(R) : o.loadFile(l.join(I, "index.html"));
+  }), b ? o.loadURL(b) : o.loadFile(c.join(C, "index.html"));
 }
 i.on("window:minimize", () => {
   o == null || o.minimize();
@@ -408,17 +385,17 @@ i.on("window:close", () => {
   o == null || o.close();
 });
 i.handle("window:is-maximized", () => (o == null ? void 0 : o.isMaximized()) ?? !1);
-f.on("window-all-closed", () => {
-  process.platform !== "darwin" && (f.quit(), o = null);
+m.on("window-all-closed", () => {
+  process.platform !== "darwin" && (m.quit(), o = null);
 });
-f.on("activate", () => {
-  b.getAllWindows().length === 0 && T();
+m.on("activate", () => {
+  D.getAllWindows().length === 0 && T();
 });
-f.whenReady().then(() => {
-  U(), G(), V(), Y(), T();
+m.whenReady().then(() => {
+  z(), $(), K(), Q(), T();
 });
 export {
-  te as MAIN_DIST,
-  I as RENDERER_DIST,
-  R as VITE_DEV_SERVER_URL
+  re as MAIN_DIST,
+  C as RENDERER_DIST,
+  b as VITE_DEV_SERVER_URL
 };

@@ -21,7 +21,10 @@ export const TodaysWords: React.FC = () => {
 
             <h3 className="pool-card-word">{item.word}</h3>
             <p className="pool-card-def">{item.meaning}</p>
-            <p className="pool-card-def" style={{ marginTop: 8, fontStyle: "italic" }}>
+            <p
+              className="pool-card-def"
+              style={{ marginTop: 8, fontStyle: "italic" }}
+            >
               “{item.example}”
             </p>
 

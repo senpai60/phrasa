@@ -66,6 +66,8 @@ contextBridge.exposeInMainWorld("ArchiveApi", {
 contextBridge.exposeInMainWorld("ConversationApi", {
   getRandomSituations: (count?: number) =>
     ipcRenderer.invoke("conversation:getRandomSituations", count),
+  getConversationsByWordId: (wordId: string) =>
+    ipcRenderer.invoke("conversation:getConversationsByWordId", wordId),
   getConversation: (wordId: string, situation: string) =>
     ipcRenderer.invoke("conversation:getConversation", wordId, situation),
   saveConversationData: (wordId: string, data: Conversation) =>

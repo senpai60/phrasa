@@ -1,24 +1,8 @@
 import React, { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeftIcon, SendIcon, VolumeIcon } from "../../shared/Icons";
+import { ArrowLeftIcon, VolumeIcon } from "../../shared/Icons";
 import { useWordDetailContext } from "../../context/WordDetailContext";
-
-const SAMPLE_MESSAGES = [
-  {
-    role: "assistant",
-    text: "Try using this word in a sentence about work or daily life. I’ll give quick feedback.",
-  },
-  {
-    role: "user",
-    text: "Instead of rewriting the whole app, we took a pragmatic approach and fixed the slow query first.",
-  },
-  {
-    role: "assistant",
-    text: "Natural and crisp. Keep practicing in real conversations to make it stick.",
-  },
-];
-
-const QUICK_PROMPTS = ["More examples", "Check my sentence", "Synonyms"];
+import { ConversationSim } from "./ConversationSim";
 
 export const WordDetailView: React.FC = () => {
   const { wordId } = useParams<{ wordId: string }>();
@@ -110,57 +94,8 @@ export const WordDetailView: React.FC = () => {
           </div>
         </article>
 
-        {/* Right: Conversation Panel */}
-        <aside className="chat-panel">
-          <div className="chat-header">
-            <div>
-              <h2 className="chat-title">Conversation</h2>
-              <p className="chat-subtitle">
-                Practice “{wordDetails.word}” in context
-              </p>
-            </div>
-            <span className="chat-badge">Gemini</span>
-          </div>
-
-          <div className="chat-messages">
-            {SAMPLE_MESSAGES.map((msg, index) => (
-              <div
-                key={index}
-                className={`chat-bubble ${msg.role === "user" ? "is-user" : "is-assistant"}`}
-              >
-                <span className="chat-role">
-                  {msg.role === "user" ? "You" : "Tutor"}
-                </span>
-                <p>{msg.text}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="chat-footer">
-            <div className="chat-prompts">
-              {QUICK_PROMPTS.map((prompt) => (
-                <button key={prompt} type="button" className="filter-chip">
-                  {prompt}
-                </button>
-              ))}
-            </div>
-
-            <div className="chat-composer">
-              <input
-                type="text"
-                className="chat-input"
-                placeholder={`Write a sentence with “${wordDetails.word}”…`}
-              />
-              <button
-                type="button"
-                className="chat-send-btn"
-                title="Send message"
-              >
-                <SendIcon size={14} />
-              </button>
-            </div>
-          </div>
-        </aside>
+        {/* Right: Conversation Simulator */}
+        <ConversationSim wordDetails={wordDetails} />
       </div>
     </section>
   );

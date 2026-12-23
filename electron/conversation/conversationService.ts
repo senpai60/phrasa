@@ -147,3 +147,9 @@ export function saveConversationData(
   writeDB(db);
   return newEntry;
 }
+
+export function getConversationsByWordId(wordId: string): Conversation[] {
+  const db = readDB();
+  const entry = db.conversationData.find((item) => item.wordId === wordId);
+  return entry ? entry.conversations : [];
+}
