@@ -6,6 +6,7 @@ import { TodaysWords } from "./features/daily-five/TodaysWords";
 import { WordPool } from "./features/words/WordPool";
 import { TrackCalendar } from "./features/calendar/TrackCalendar";
 import { ArchiveView } from "./features/archive/ArchiveView";
+import { InterviewView } from "./features/interview/InterviewView";
 import { WordDetailView } from "./features/word-detail/WordDetailView";
 import { DailyFiveProvider } from "./context/DailyFiveContext";
 import { useDailyFive } from "./hooks/useDailyFive";
@@ -63,6 +64,9 @@ function HomePage() {
 function AppContent() {
   const { locked } = useDailyFive();
   const [archiveCount, setArchiveCount] = useState(0);
+  const [prefsOpen, setPrefsOpen] = useState(false);
+  const [resumeFileName, setResumeFileName] = useState("");
+  const [linkedinFileName, setLinkedinFileName] = useState("");
 
   useEffect(() => {
     window.ArchiveApi?.get().then((res) => {
@@ -74,7 +78,15 @@ function AppContent() {
 
   return (
     <div className="app-shell">
-      <Header archiveCount={archiveCount} />
+      <Header
+        archiveCount={archiveCount}
+        prefsOpen={prefsOpen}
+        onPrefsOpenChange={setPrefsOpen}
+        resumeFileName={resumeFileName}
+        linkedinFileName={linkedinFileName}
+        onResumeFileChange={setResumeFileName}
+        onLinkedinFileChange={setLinkedinFileName}
+      />
 
       <main className="app-main">
         <Routes>
@@ -82,6 +94,16 @@ function AppContent() {
           <Route
             path="/archive"
             element={<ArchiveView onCountChange={setArchiveCount} />}
+          />
+          <Route
+            path="/interview"
+            element={
+              <InterviewView
+                resumeFileName={resumeFileName}
+                linkedinFileName={linkedinFileName}
+                onOpenPreferences={() => setPrefsOpen(true)}
+              />
+            }
           />
           <Route path="/word/:wordId" element={<WordDetailView />} />
         </Routes>

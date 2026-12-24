@@ -15,18 +15,32 @@ import { DEFAULT_TTS_VOICE } from "../../shared/voices";
 
 type HeaderProps = {
   archiveCount: number;
+  prefsOpen: boolean;
+  onPrefsOpenChange: (open: boolean) => void;
+  resumeFileName: string;
+  linkedinFileName: string;
+  onResumeFileChange: (fileName: string) => void;
+  onLinkedinFileChange: (fileName: string) => void;
 };
 
-export const Header: React.FC<HeaderProps> = ({ archiveCount }) => {
+export const Header: React.FC<HeaderProps> = ({
+  archiveCount,
+  prefsOpen,
+  onPrefsOpenChange,
+  resumeFileName,
+  linkedinFileName,
+  onResumeFileChange,
+  onLinkedinFileChange,
+}) => {
   const navigate = useNavigate();
   const location = useLocation();
   const isArchive = location.pathname.startsWith("/archive");
+  const isInterview = location.pathname.startsWith("/interview");
   const isToday = location.pathname === "/";
   const [appearance, setAppearance] = useState<"paper" | "ink">("paper");
   const [poolSize, setPoolSize] = useState<8 | 12 | 16>(8);
   const [ttsVoice, setTtsVoice] = useState<TtsVoice>(DEFAULT_TTS_VOICE);
   const [hasApiKey, setHasApiKey] = useState(false);
-  const [prefsOpen, setPrefsOpen] = useState(false);
   const [isMaximized, setIsMaximized] = useState(false);
 
   useEffect(() => {
@@ -93,6 +107,13 @@ export const Header: React.FC<HeaderProps> = ({ archiveCount }) => {
               <span className="nav-tab-badge">{archiveCount}</span>
             )}
           </button>
+          <button
+            type="button"
+            className={`nav-tab${isInterview ? " is-active" : ""}`}
+            onClick={() => navigate("/interview")}
+          >
+            Interview
+          </button>
         </nav>
 
         <div className="header-right no-drag">
@@ -121,7 +142,7 @@ export const Header: React.FC<HeaderProps> = ({ archiveCount }) => {
               type="button"
               className="icon-btn"
               title="Preferences"
-              onClick={() => setPrefsOpen(true)}
+              onClick={() => onPrefsOpenChange(true)}
             >
               <SlidersIcon size={15} />
             </button>
@@ -168,10 +189,14 @@ export const Header: React.FC<HeaderProps> = ({ archiveCount }) => {
         poolSize={poolSize}
         ttsVoice={ttsVoice}
         hasApiKey={hasApiKey}
-        onClose={() => setPrefsOpen(false)}
+        resumeFileName={resumeFileName}
+        linkedinFileName={linkedinFileName}
+        onClose={() => onPrefsOpenChange(false)}
         onAppearanceChange={handleAppearanceChange}
         onPoolSizeChange={handlePoolSizeChange}
         onTtsVoiceChange={handleTtsVoiceChange}
+        onResumeFileChange={onResumeFileChange}
+        onLinkedinFileChange={onLinkedinFileChange}
         onApiKeySaved={() => setHasApiKey(true)}
       />
     </>

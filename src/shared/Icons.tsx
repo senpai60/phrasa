@@ -161,3 +161,16 @@ export const VolumeOffIcon: React.FC<IconProps> = ({ size = 13 }) => (
     <path d="m22 9-6 6M16 9l6 6" />
   </svg>
 );
+
+export const FileTextIcon: React.FC<IconProps> = ({ size = 15 }) => (
+  <svg {...svgProps(size)}>
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+    <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" />
+  </svg>
+);
+
+export const UploadIcon: React.FC<IconProps> = ({ size = 13 }) => (
+  <svg {...svgProps(size)}>
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" />
+  </svg>
+);

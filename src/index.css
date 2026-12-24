@@ -899,7 +899,9 @@ button:disabled {
 
 .modal-panel {
   width: 100%;
-  max-width: 440px;
+  max-width: 460px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -1061,6 +1063,217 @@ button:disabled {
 .pref-voice-chip.is-active strong,
 .pref-voice-chip.is-active span {
   color: var(--sage);
+}
+
+/* Preferences PDF Uploads */
+.pref-upload-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pref-upload-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-elevated);
+  cursor: pointer;
+  transition: border-color 150ms var(--ease-out);
+}
+
+.pref-upload-row:hover {
+  border-color: var(--sage);
+}
+
+.pref-upload-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-secondary);
+  min-width: 0;
+}
+
+.pref-upload-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pref-upload-text strong {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.pref-upload-text span {
+  font-size: 11px;
+  color: var(--ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pref-upload-btn {
+  height: 30px;
+  padding: 0 11px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.pref-file-hidden {
+  display: none;
+}
+
+/* Interview Studio View */
+.interview-page {
+  max-width: 920px;
+}
+
+.interview-page .page-intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.interview-docs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+.interview-doc-card {
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.interview-doc-card.is-ready {
+  border-style: solid;
+  border-color: var(--sage-border);
+  background: var(--sage-soft);
+}
+
+.interview-doc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.interview-doc-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-secondary);
+}
+
+.interview-doc-card.is-ready .interview-doc-icon {
+  border-color: var(--sage-border);
+  color: var(--sage);
+}
+
+.interview-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  color: var(--ink-muted);
+}
+
+.interview-status-pill.is-ready {
+  background: var(--sage);
+  color: var(--accent-ink);
+}
+
+.interview-doc-title {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.08;
+}
+
+.interview-doc-desc {
+  font-size: 13px;
+  color: var(--ink-secondary);
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.interview-section-head {
+  margin-bottom: 12px;
+}
+
+.interview-tracks-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.interview-track-card {
+  cursor: default;
+  gap: 10px;
+}
+
+.interview-track-card:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--border);
+}
+
+.interview-track-title {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.interview-cta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  flex-wrap: wrap;
+}
+
+.interview-cta-note {
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+@media (max-width: 820px) {
+  .interview-docs-grid,
+  .interview-tracks-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Archive View */

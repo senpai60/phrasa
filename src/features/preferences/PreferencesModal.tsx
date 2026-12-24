@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { CloseIcon, VolumeIcon } from "../../shared/Icons";
+import { CloseIcon, FileTextIcon, UploadIcon, VolumeIcon } from "../../shared/Icons";
 import { NEURAL_VOICES } from "../../shared/voices";
 
 type PreferencesModalProps = {
@@ -8,10 +8,14 @@ type PreferencesModalProps = {
   poolSize: 8 | 12 | 16;
   ttsVoice: TtsVoice;
   hasApiKey: boolean;
+  resumeFileName: string;
+  linkedinFileName: string;
   onClose: () => void;
   onAppearanceChange: (mode: "paper" | "ink") => void;
   onPoolSizeChange: (count: 8 | 12 | 16) => void;
   onTtsVoiceChange: (voice: TtsVoice) => void;
+  onResumeFileChange: (fileName: string) => void;
+  onLinkedinFileChange: (fileName: string) => void;
   onApiKeySaved: () => void;
 };
 
@@ -21,10 +25,14 @@ export const PreferencesModal: React.FC<PreferencesModalProps> = ({
   poolSize,
   ttsVoice,
   hasApiKey,
+  resumeFileName,
+  linkedinFileName,
   onClose,
   onAppearanceChange,
   onPoolSizeChange,
   onTtsVoiceChange,
+  onResumeFileChange,
+  onLinkedinFileChange,
   onApiKeySaved,
 }) => {
   const [apiKey, setApiKey] = useState("");
@@ -170,6 +178,60 @@ export const PreferencesModal: React.FC<PreferencesModalProps> = ({
                 <span>{v.region}</span>
               </button>
             ))}
+          </div>
+        </div>
+
+        <div className="pref-voice-block">
+          <div>
+            <p className="pref-title">Interview Documents (PDF)</p>
+            <p className="pref-desc">
+              Resume &amp; LinkedIn profile PDFs for future AI interview practice.
+            </p>
+          </div>
+          <div className="pref-upload-list">
+            <label className="pref-upload-row">
+              <span className="pref-upload-info">
+                <FileTextIcon size={14} />
+                <span className="pref-upload-text">
+                  <strong>Resume PDF</strong>
+                  <span>{resumeFileName || "No file chosen"}</span>
+                </span>
+              </span>
+              <span className="btn-secondary pref-upload-btn">
+                <UploadIcon size={12} />
+                {resumeFileName ? "Replace" : "Upload"}
+              </span>
+              <input
+                type="file"
+                accept=".pdf,application/pdf"
+                className="pref-file-hidden"
+                onChange={(e) =>
+                  onResumeFileChange(e.target.files?.[0]?.name ?? "")
+                }
+              />
+            </label>
+
+            <label className="pref-upload-row">
+              <span className="pref-upload-info">
+                <FileTextIcon size={14} />
+                <span className="pref-upload-text">
+                  <strong>LinkedIn Profile PDF</strong>
+                  <span>{linkedinFileName || "No file chosen"}</span>
+                </span>
+              </span>
+              <span className="btn-secondary pref-upload-btn">
+                <UploadIcon size={12} />
+                {linkedinFileName ? "Replace" : "Upload"}
+              </span>
+              <input
+                type="file"
+                accept=".pdf,application/pdf"
+                className="pref-file-hidden"
+                onChange={(e) =>
+                  onLinkedinFileChange(e.target.files?.[0]?.name ?? "")
+                }
+              />
+            </label>
           </div>
         </div>
 
