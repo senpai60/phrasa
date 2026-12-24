@@ -2,22 +2,40 @@
 
 Thanks for helping improve Phrasa! This guide covers how the repo is organized, how to run it locally, and a few Electron-specific gotchas to keep in mind.
 
-## Local Setup
+## Local Setup (Fork & PR Workflow)
 
-1. Fork and clone the repository:
+1. **Fork** this repo on GitHub (click **Fork** in the top-right corner of [senpai60/phrasa](https://github.com/senpai60/phrasa)).
+2. **Clone your fork** (replace `<your-username>` with your GitHub username):
    ```bash
-   git clone https://github.com/senpai60/phrasa.git
+   git clone https://github.com/<your-username>/phrasa.git
    cd phrasa
    ```
-2. Install dependencies:
+3. **Add the original repo as `upstream`** (so you can stay synced):
+   ```bash
+   git remote add upstream https://github.com/senpai60/phrasa.git
+   ```
+4. **Create a new branch** for your change:
+   ```bash
+   git checkout -b feat/short-feature-name
+   ```
+5. **Install dependencies & start dev mode** (Vite + Electron):
    ```bash
    npm install
-   ```
-3. Start development mode (Vite + Electron):
-   ```bash
    npm run dev
    ```
-4. If you want to test Gemini dialogue generation, open **Preferences** inside the app and save your own Gemini API key. Never commit keys or `.env` files.
+6. **Push your branch to your fork** and open a **Pull Request** back to `senpai60/phrasa`:
+   ```bash
+   git add .
+   git commit -m "feat: short description of your change"
+   git push -u origin feat/short-feature-name
+   ```
+7. *(Optional — keeping your fork synced later):*
+   ```bash
+   git fetch upstream
+   git checkout main
+   git merge upstream/main
+   ```
+8. If you want to test Gemini dialogue generation, open **Preferences** inside the app and save your own Gemini API key. Never commit keys or `.env` files.
 
 ## Project Conventions
 
