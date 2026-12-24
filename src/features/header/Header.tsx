@@ -84,7 +84,7 @@ export const Header: React.FC<HeaderProps> = ({
     <>
       <header className="app-header">
         <div className="brand">
-          <span className="brand-mark">Pharasa</span>
+          <span className="brand-mark">Phrasa</span>
           <span className="brand-dot" />
           <span className="brand-tag">five daily</span>
         </div>

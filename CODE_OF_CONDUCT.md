@@ -1,6 +1,6 @@
 # Code of Conduct
 
-We want Pharasa to be a welcoming, respectful space for contributors of every experience level.
+We want Phrasa to be a welcoming, respectful space for contributors of every experience level.
 
 ## Our Standards
 - Be kind, patient, and constructive in issues, pull requests, and reviews.

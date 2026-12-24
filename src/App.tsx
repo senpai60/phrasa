@@ -110,7 +110,7 @@ function AppContent() {
       </main>
 
       <footer className="app-footer">
-        PHARASA · FIVE COMPULSORY WORDS, ONE QUIET DAY AT A TIME
+        PHRASA · FIVE COMPULSORY WORDS, ONE QUIET DAY AT A TIME
       </footer>
     </div>
   );

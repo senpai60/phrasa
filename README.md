@@ -1,4 +1,4 @@
-# Pharasa
+# Phrasa
 
 A minimal, local-first desktop app for building active English vocabulary — pick **5 compulsory words each day**, generate natural everyday dialogues with Gemini, and practice speaking out loud in an animated **Red Light / Green Light** arena powered by Microsoft Neural TTS.
 
@@ -73,7 +73,7 @@ You do **not** need a `.env` file. Launch the app, click the **Preferences** sli
 ## Project Structure
 
 ```text
-pharasa/
+phrasa/
 ├── electron/                     # Electron main process & preload bridge
 │   ├── main.ts                   # BrowserWindow setup, frameless controls, IPC registration
 │   ├── preload.ts                # contextBridge APIs (WordsApi, PreferencesApi, ArchiveApi, ConversationApi, TtsApi)

@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a crash, visual bug, or unexpected behavior in Pharasa
+about: Report a crash, visual bug, or unexpected behavior in Phrasa
 title: "[Bug]: "
 labels: bug
 ---

@@ -1,7 +1,7 @@
 # Security Policy
 
 ## Local Credentials & Privacy
-- Pharasa stores user data locally inside the OS `userData` directory (`phrasaDB.json`).
+- Phrasa stores user data locally inside the OS `userData` directory (`phrasaDB.json`).
 - Gemini API keys are encrypted at rest using Electron's `safeStorage` (OS keychain) and are only decrypted inside the Electron main process.
 - Decrypted keys must never be returned over IPC, logged to stdout, or committed to the repository.
 

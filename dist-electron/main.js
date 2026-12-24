@@ -428,7 +428,7 @@ process.env.VITE_PUBLIC = R ? u.join(process.env.APP_ROOT, "public") : x;
 let o;
 function N() {
   o = new k({
-    title: "Pharasa",
+    title: "Phrasa",
     width: 1200,
     height: 800,
     minWidth: 820,

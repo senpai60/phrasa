@@ -1,6 +1,6 @@
-# Contributing to Pharasa
+# Contributing to Phrasa
 
-Thanks for helping improve Pharasa! This guide covers how the repo is organized, how to run it locally, and a few Electron-specific gotchas to keep in mind.
+Thanks for helping improve Phrasa! This guide covers how the repo is organized, how to run it locally, and a few Electron-specific gotchas to keep in mind.
 
 ## Local Setup
 

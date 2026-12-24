@@ -33,7 +33,7 @@ let win: BrowserWindow | null;
 
 function createWindow() {
   win = new BrowserWindow({
-    title: "Pharasa",
+    title: "Phrasa",
     width: 1200,
     height: 800,
     minWidth: 820,
